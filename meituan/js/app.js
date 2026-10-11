@@ -191,6 +191,17 @@
   }
 
   // ---------- 视图：发现 ----------
+  function marqueeHTML() {
+    const pairs = [
+      ['摄影', '吉他'], ['Python', '烘焙'], ['日语', '滑板'], ['插画', '法语'],
+      ['咖啡', '前端'], ['瑜伽', '剪辑'], ['钢琴', 'UI'], ['英语', '烹饪']
+    ];
+    const items = pairs.concat(pairs).map(([a, b]) =>
+      `<span class="marquee-item"><b>${a}</b>⇄<b>${b}</b></span>`
+    ).join('');
+    return `<div class="marquee"><div class="marquee-track">${items}</div></div>`;
+  }
+
   function viewHome() {
     const q = state.search.trim().toLowerCase();
     let users = D.users.filter(u => u.id !== state.meId);
@@ -215,14 +226,15 @@
       <div class="view-enter">
         <section class="hero">
           <div class="hero-kicker">以技换技 · 不花学费</div>
-          <h1 class="hero-title">把你<em>能教的</em>，<br>换成你想学的。</h1>
-          <p class="hero-sub">18 位真实感用户正在互换：摄影换吉他、Python 换烘焙、日语换滑板。找到那个「正好互补」的人。</p>
+          <h1 class="hero-title">把你<span class="hl">能教的</span>，<br>换成你<span class="hl">想学的</span>。</h1>
+          <p class="hero-sub">摄影换吉他、Python 换烘焙、日语换滑板——找到那个「正好互补」的人，用技能付学费。</p>
           <div class="hero-stats">
             <div class="stat"><div class="stat-num">${D.users.length}</div><div class="stat-label">位换友</div></div>
             <div class="stat"><div class="stat-num">${D.skills.length}</div><div class="stat-label">项技能</div></div>
             <div class="stat"><div class="stat-num">7</div><div class="stat-label">个分类</div></div>
             <div class="stat"><div class="stat-num">126</div><div class="stat-label">次互换</div></div>
           </div>
+          ${marqueeHTML()}
         </section>
 
         <div class="toolbar">
@@ -239,7 +251,7 @@
         </div>
 
         <div class="section-head">
-          <h2 class="section-title">换友广场</h2>
+          <h2 class="section-title"><span class="idx">01</span>换友广场</h2>
           <span class="section-more">${users.length} 人在线</span>
         </div>
 
@@ -332,7 +344,7 @@
         </div>
 
         <div class="section-head">
-          <h2 class="section-title">为你推荐</h2>
+          <h2 class="section-title"><span class="idx">03</span>为你推荐</h2>
           <span class="section-more">${results.length} 个匹配</span>
         </div>
 
@@ -368,6 +380,7 @@
             </div>
             <div class="match-score-wrap">
               <div class="match-score">${m.score}<small>%</small></div>
+              <div class="score-bar"><i data-score="${m.score}"></i></div>
               <div class="match-badge ${badge.cls}">${badge.text}</div>
             </div>
           </div>
@@ -425,7 +438,7 @@
     return `
       <div class="view-enter">
         <div class="section-head" style="margin-bottom:18px">
-          <h2 class="section-title">我的互换</h2>
+          <h2 class="section-title"><span class="idx">04</span>我的互换</h2>
           <a class="section-more" href="#/match">去找匹配 →</a>
         </div>
 
@@ -509,14 +522,14 @@
           </div>
           <p class="profile-bio">${esc(a.bio)}</p>
           <div class="profile-stats">
-            <div><div class="pstat-num">${a.done}</div><div class="pstat-label">累计互换</div></div>
-            <div><div class="pstat-num">★ ${a.rating.toFixed(1)}</div><div class="pstat-label">评价</div></div>
-            <div><div class="pstat-num">${doneCount}</div><div class="pstat-label">本机完成</div></div>
-            <div><div class="pstat-num">${a.teach.length}</div><div class="pstat-label">可教技能</div></div>
+            <div class="pstat"><div class="pstat-num">${a.done}</div><div class="pstat-label">累计互换</div></div>
+            <div class="pstat"><div class="pstat-num">★ ${a.rating.toFixed(1)}</div><div class="pstat-label">评价</div></div>
+            <div class="pstat"><div class="pstat-num">${doneCount}</div><div class="pstat-label">本机完成</div></div>
+            <div class="pstat"><div class="pstat-num">${a.teach.length}</div><div class="pstat-label">可教技能</div></div>
           </div>
         </section>
 
-        <div class="section-head"><h2 class="section-title">技能画像</h2></div>
+        <div class="section-head"><h2 class="section-title"><span class="idx">01</span>技能画像</h2></div>
         <div class="match-panel">
           <h2>我能教</h2>
           <div class="skill-tags">${teachTags(a, 9)}</div>
@@ -525,7 +538,7 @@
         </div>
 
         <div class="section-head" style="margin-top:28px">
-          <h2 class="section-title">收到的评价</h2>
+          <h2 class="section-title"><span class="idx">02</span>收到的评价</h2>
           <span class="section-more">${reviews.length} 条</span>
         </div>
         <div class="review-list">
@@ -582,10 +595,10 @@
           </div>
           <p class="profile-bio">${esc(u.bio)}</p>
           <div class="profile-stats">
-            <div><div class="pstat-num">★ ${u.rating.toFixed(1)}</div><div class="pstat-label">评价</div></div>
-            <div><div class="pstat-num">${u.done}</div><div class="pstat-label">完成互换</div></div>
-            <div><div class="pstat-num">${u.teach.length}</div><div class="pstat-label">可教</div></div>
-            <div><div class="pstat-num">${u.learn.length}</div><div class="pstat-label">想学</div></div>
+            <div class="pstat"><div class="pstat-num">★ ${u.rating.toFixed(1)}</div><div class="pstat-label">评价</div></div>
+            <div class="pstat"><div class="pstat-num">${u.done}</div><div class="pstat-label">完成互换</div></div>
+            <div class="pstat"><div class="pstat-num">${u.teach.length}</div><div class="pstat-label">可教</div></div>
+            <div class="pstat"><div class="pstat-num">${u.learn.length}</div><div class="pstat-label">想学</div></div>
           </div>
         </section>
 
@@ -729,8 +742,11 @@
       <header class="site-header">
         <div class="inner">
           <a href="#/" class="brand">
-            <span class="brand-mark">换换</span>
-            <span class="brand-tag">技能互换</span>
+            <span class="brand-glyph">换</span>
+            <span class="brand-text">
+              <span class="brand-name">换换</span>
+              <span class="brand-sub">Skill Exchange</span>
+            </span>
           </a>
           <nav class="nav-desktop">
             ${items.map(it => `
@@ -758,6 +774,29 @@
         `).join('')}
       </nav>
     `;
+  }
+
+  // ---------- 动效 ----------
+  function animateScores() {
+    requestAnimationFrame(() => {
+      $$('.score-bar > i').forEach((bar, i) => {
+        const v = Number(bar.dataset.score || 0);
+        bar.style.width = '0%';
+        setTimeout(() => { bar.style.width = v + '%'; }, 80 + i * 90);
+      });
+    });
+  }
+
+  function bindHeaderScroll() {
+    const header = $('.site-header');
+    if (!header) return;
+    const onScroll = () => {
+      header.classList.toggle('scrolled', window.scrollY > 8);
+    };
+    onScroll();
+    window.removeEventListener('scroll', bindHeaderScroll._fn || (() => {}));
+    bindHeaderScroll._fn = onScroll;
+    window.addEventListener('scroll', onScroll, { passive: true });
   }
 
   // ---------- 路由 ----------
@@ -788,6 +827,8 @@
 
     renderShell(html);
     renderModal();
+    animateScores();
+    bindHeaderScroll();
   }
 
   // ---------- 事件 ----------
@@ -860,6 +901,7 @@
       if (box) {
         box.innerHTML = results.map((r, i) => matchCard(a, r.user, r.m, i + 1)).join('') ||
           `<div class="empty-state"><div class="big">还没有匹配到人</div><p>试着少选几个技能</p></div>`;
+        animateScores();
       }
       $$('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.sort === state.matchSort));
       return;

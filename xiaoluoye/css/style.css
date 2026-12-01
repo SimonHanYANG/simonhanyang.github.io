@@ -94,6 +94,14 @@ body {
 }
 .heart { color: var(--accent); font-style: normal; }
 
+/* 测试页提示（demo-many.html） */
+.demo-tip {
+  margin-top: 6px;
+  font-family: var(--sans);
+  font-size: 10px; letter-spacing: 3px;
+  color: var(--accent);
+}
+
 /* ---------------- 毛毡墙（3D 立体框） ---------------- */
 .board-frame {
   position: relative;

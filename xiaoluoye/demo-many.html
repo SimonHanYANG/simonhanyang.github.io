@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>小落叶 · 测试版（60 张照片 · 换一组照片按钮）</title>
+  <meta name="description" content="小落叶测试版 —— 照片超量时的「换一组照片」演示。">
+  <link rel="icon" href="photos/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- 飘落的落叶 -->
+  <div class="petals" id="petals" aria-hidden="true"></div>
+
+  <!-- ============ 一整面照片墙（测试版：60 张照片） ============ -->
+  <header class="hero">
+    <div class="hero-brand">
+      <p class="hero-names">杨涵 <span class="heart">❤</span> 刘思雯</p>
+      <h1 class="hero-site">小落叶</h1>
+      <p class="demo-tip">测试版 · 60 张照片 —— 看墙的右下角「↻ 换一组照片」</p>
+    </div>
+
+    <div class="board-frame">
+      <div class="board-surface">
+
+        <!-- 墙的主体：很多照片 -->
+        <div class="wall" id="photoWall"><!-- 由脚本生成 --></div>
+
+        <!-- 照片太多时：点一下换一组 -->
+        <button class="refresh-note" id="refreshPhotos" hidden>
+          <span class="refresh-icon">↻</span> 换一组照片
+        </button>
+
+        <!-- 钉在墙上的纪念日倒计时 -->
+        <aside class="paper notes-paper">
+          <h2 class="paper-title">纪念日倒计时</h2>
+          <div class="countdowns" id="countdowns"><!-- 由脚本生成 --></div>
+        </aside>
+
+        <!-- 钉在墙上的日历 -->
+        <aside class="paper calendar-paper">
+          <h2 class="paper-title">纪念日日历</h2>
+          <div class="calendar-card">
+            <div class="calendar-toolbar">
+              <button class="cal-nav" id="calPrev" aria-label="上个月">‹</button>
+              <h3 class="calendar-month" id="calMonth">—</h3>
+              <button class="cal-nav" id="calNext" aria-label="下个月">›</button>
+            </div>
+            <div class="calendar-weekdays">
+              <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+            </div>
+            <div class="calendar-grid" id="calGrid"><!-- 由脚本生成 --></div>
+            <div class="calendar-legend">
+              <span><i class="dot dot-today"></i>今天</span>
+              <span><i class="dot dot-love"></i>纪念日</span>
+              <span><i class="dot dot-birthday"></i>生日</span>
+            </div>
+          </div>
+          <p class="paper-live">
+            我们在一起 <b id="cDays">--</b> 天
+            <span class="live-time"><b id="cHours">--</b> : <b id="cMins">--</b> : <b id="cSecs">--</b></span>
+          </p>
+        </aside>
+
+        <!-- 墙最下面滚动的：写给你的话 -->
+        <div class="marquee">
+          <div class="marquee-track" id="marqueeTrack"><!-- 由脚本生成 --></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 照片故事弹窗 -->
+  <div class="story-overlay" id="storyOverlay" role="dialog" aria-modal="true" aria-hidden="true">
+    <button class="story-close" id="storyClose" aria-label="关闭">✕</button>
+    <button class="story-arrow story-prev" id="storyPrev" aria-label="上一张">‹</button>
+    <button class="story-arrow story-next" id="storyNext" aria-label="下一张">›</button>
+
+    <div class="story-card" id="storyCard">
+      <figure class="story-photo">
+        <figure class="polaroid polaroid-story">
+          <div class="photo-frame"><img id="storyImg" src="" alt=""></div>
+          <figcaption id="storyCaption"></figcaption>
+        </figure>
+      </figure>
+      <div class="story-text">
+        <p class="story-tag" id="storyTag"></p>
+        <h2 class="story-title" id="storyTitle"></h2>
+        <p class="story-date" id="storyDate"></p>
+        <div class="story-body" id="storyBody"></div>
+        <p class="story-sign">永远爱你的 · 涵 <span class="heart">❤</span></p>
+      </div>
+    </div>
+    <div class="story-hearts" aria-hidden="true"></div>
+  </div>
+
+  <script src="js/lunar.js"></script>
+  <script src="js/data.js"></script>
+  <script>
+    /* ============================================================
+       测试版演示：把照片复制到 60 张，触发「换一组照片」按钮。
+       正式版（index.html）不用这段，照片不超量时按钮自动隐藏。
+       ============================================================ */
+    (function () {
+      var base = window.SITE_DATA.photos.slice();
+      while (window.SITE_DATA.photos.length < 60) {
+        window.SITE_DATA.photos = window.SITE_DATA.photos.concat(base);
+      }
+      window.SITE_DATA.photos = window.SITE_DATA.photos.slice(0, 60);
+    })();
+  </script>
+  <script src="js/main.js"></script>
+</body>
+</html>

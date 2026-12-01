@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="h" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#eab9bd"/>
+      <stop offset="1" stop-color="#a5606a"/>
+    </linearGradient>
+  </defs>
+  <circle cx="60" cy="60" r="58" fill="url(#h)"/>
+  <circle cx="60" cy="60" r="52" fill="none" stroke="#fffaf7" stroke-width="2" opacity="0.6"/>
+  <path d="M60 84c-13-8.6-21-16-21-25.6A11.2 11.2 0 0 1 60 52.6a11.2 11.2 0 0 1 21 5.8C81 68 73 75.4 60 84z" fill="#fffaf7" opacity="0.95"/>
+  <text x="60" y="108" text-anchor="middle" font-family="Songti SC, serif" font-size="13" fill="#fffaf7" opacity="0.9">思雯</text>
+</svg>

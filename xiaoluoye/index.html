@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>小落叶 · 杨涵 ♥ 刘思雯</title>
+  <meta name="description" content="小落叶 —— 杨涵与刘思雯的情侣空间：照片墙、纪念日、倒计时，记录我们的每一天。">
+  <link rel="icon" href="photos/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- 飘落的花瓣 -->
+  <div class="petals" id="petals" aria-hidden="true"></div>
+
+  <!-- 顶部导航 -->
+  <header class="site-header" id="top">
+    <div class="header-inner">
+      <a class="brand" href="#top">
+        <span class="brand-leaf">🍂</span>
+        <span class="brand-name">小落叶</span>
+      </a>
+      <nav class="site-nav">
+        <a href="#wall">照片墙</a>
+        <a href="#days">倒计时</a>
+        <a href="#calendar">日历</a>
+        <a href="#letters">寄语</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 首屏 -->
+  <section class="hero">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <p class="hero-eyebrow">杨涵 <span class="heart">❤</span> 刘思雯</p>
+    <h1 class="hero-title">小落叶</h1>
+    <p class="hero-sub">落叶归根，而我归你。</p>
+
+    <div class="hero-counter" id="heroCounter">
+      <span class="counter-label">我们已经在一起</span>
+      <div class="counter-row">
+        <div class="counter-cell"><b id="cDays">--</b><i>天</i></div>
+        <div class="counter-cell"><b id="cHours">--</b><i>时</i></div>
+        <div class="counter-cell"><b id="cMins">--</b><i>分</i></div>
+        <div class="counter-cell"><b id="cSecs">--</b><i>秒</i></div>
+      </div>
+      <span class="counter-since">自从 2026 年 10 月 16 日起</span>
+    </div>
+
+    <a class="hero-cta" href="#wall">看看我们的照片墙 <span>→</span></a>
+    <div class="hero-scroll" aria-hidden="true"><span></span></div>
+  </section>
+
+  <!-- 照片墙 -->
+  <section class="section wall-section" id="wall">
+    <div class="section-head">
+      <p class="section-eyebrow">Our Moments</p>
+      <h2 class="section-title">照片墙</h2>
+      <p class="section-desc">每一张拍立得，都藏着一段只有我们懂的故事。<br>点开它，听我慢慢讲给你听。</p>
+    </div>
+    <div class="wall" id="photoWall"><!-- 由脚本生成 --></div>
+    <p class="wall-note">📷 把 <code>photos/</code> 目录里的图片换成你们的合影，就能挂满这面墙</p>
+  </section>
+
+  <!-- 倒计时 -->
+  <section class="section days-section" id="days">
+    <div class="section-head">
+      <p class="section-eyebrow">Countdown</p>
+      <h2 class="section-title">重要的日子</h2>
+      <p class="section-desc">和你有关的每一个日子，都值得认真倒数。</p>
+    </div>
+    <div class="countdowns" id="countdowns"><!-- 由脚本生成 --></div>
+  </section>
+
+  <!-- 日历 -->
+  <section class="section calendar-section" id="calendar">
+    <div class="section-head">
+      <p class="section-eyebrow">Calendar</p>
+      <h2 class="section-title">纪念日日历</h2>
+      <p class="section-desc">标着小爱心的日子，都是我们的节日。</p>
+    </div>
+
+    <div class="calendar-wrap">
+      <div class="calendar-card">
+        <div class="calendar-toolbar">
+          <button class="cal-nav" id="calPrev" aria-label="上个月">‹</button>
+          <h3 class="calendar-month" id="calMonth">—</h3>
+          <button class="cal-nav" id="calNext" aria-label="下个月">›</button>
+        </div>
+        <div class="calendar-weekdays">
+          <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+        </div>
+        <div class="calendar-grid" id="calGrid"><!-- 由脚本生成 --></div>
+        <div class="calendar-legend">
+          <span><i class="dot dot-today"></i>今天</span>
+          <span><i class="dot dot-love"></i>纪念日</span>
+          <span><i class="dot dot-birthday"></i>生日</span>
+        </div>
+      </div>
+
+      <aside class="calendar-notes">
+        <h3 class="notes-title">这一天，我们……</h3>
+        <ul class="notes-list" id="notesList"><!-- 由脚本生成 --></ul>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 寄语 -->
+  <section class="section letters-section" id="letters">
+    <div class="letters-card">
+      <div class="letters-ornament" aria-hidden="true">❦</div>
+      <p class="letters-eyebrow">To My Love</p>
+      <blockquote class="letters-quote" id="lettersQuote">
+        遇见你之后，四季都变得温柔。
+      </blockquote>
+      <p class="letters-by">—— 杨涵 写给 刘思雯</p>
+      <div class="letters-dots" id="lettersDots" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <p><span class="heart">❤</span> 小落叶 · 愿我们的故事，永远未完待续</p>
+    <p class="footer-sub">Made with love · 2026</p>
+  </footer>
+
+  <!-- 照片故事弹窗 -->
+  <div class="story-overlay" id="storyOverlay" role="dialog" aria-modal="true" aria-hidden="true">
+    <button class="story-close" id="storyClose" aria-label="关闭">✕</button>
+    <button class="story-arrow story-prev" id="storyPrev" aria-label="上一张">‹</button>
+    <button class="story-arrow story-next" id="storyNext" aria-label="下一张">›</button>
+
+    <div class="story-card" id="storyCard">
+      <figure class="story-photo">
+        <figure class="polaroid polaroid-story">
+          <div class="photo-frame"><img id="storyImg" src="" alt=""></div>
+          <figcaption id="storyCaption"></figcaption>
+        </figure>
+      </figure>
+      <div class="story-text">
+        <p class="story-tag" id="storyTag"></p>
+        <h3 class="story-title" id="storyTitle"></h3>
+        <p class="story-date" id="storyDate"></p>
+        <div class="story-body" id="storyBody"></div>
+        <p class="story-sign">永远爱你的 · 涵 <span class="heart">❤</span></p>
+      </div>
+    </div>
+    <div class="story-hearts" aria-hidden="true"></div>
+  </div>
+
+  <script src="js/lunar.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

@@ -20,13 +20,13 @@ window.SITE_DATA = {
     motto: '落叶归根，而我归你。'
   },
 
-  /* 生日：anchor 为倒计时依据的固定公历日期；lunar 为展示用的农历日期 */
+  /* 生日：solar 为倒计时依据的固定公历日期；lunarLabel 为展示用的农历生日 */
   birthdays: [
     {
       name: '刘思雯',
       who: '她',
       solar: '01-23',          // 阳历生日（倒计时依据）
-      lunarLabel: '农历腊月十四', // 农历生日（展示）
+      lunarLabel: '农历腊月十七', // 农历生日（展示）
       solarLabel: '阳历 1月23日',
       year: 2000,
       wish: '生日那天，想把全世界的花都送给你',

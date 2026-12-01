@@ -76,18 +76,18 @@ body {
 
 .hero-brand {
   text-align: center;
-  padding: 2px 0 14px;
+  padding: 2px 0 12px;
 }
 .hero-names {
   font-family: var(--sans);
-  font-size: 10.5px; letter-spacing: 6px;
+  font-size: 10px; letter-spacing: 6px;
   color: var(--ink-3);
 }
 .hero-site {
-  margin-top: 5px;
-  font-size: 24px;
+  margin-top: 4px;
+  font-size: 21px;
   font-weight: 600;
-  letter-spacing: 14px; text-indent: 14px;
+  letter-spacing: 12px; text-indent: 12px;
   color: var(--ink);
 }
 .heart { color: var(--accent); font-style: normal; }
@@ -161,8 +161,8 @@ body {
   padding: 5px 5px 0;
   border-radius: 1px;
   box-shadow:
-    0 1px 2px rgba(60, 45, 30, .18),
-    0 10px 20px -10px rgba(60, 45, 30, .32);
+    0 1px 2px rgba(60, 45, 30, .14),
+    0 8px 16px -10px rgba(60, 45, 30, .28);
 }
 .polaroid-photo {
   position: relative;
@@ -183,9 +183,9 @@ body {
   padding: 5px 2px 7px;
   text-align: center;
   font-family: var(--hand);
-  font-size: 9.5px; letter-spacing: 1.2px;
+  font-size: 9px; letter-spacing: 1px;
   line-height: 1.5;
-  color: #9c8b7b;
+  color: #ab9c8d;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -201,104 +201,98 @@ body {
     linear-gradient(160deg, #fcf8f0, var(--sheet) 55%, #f3ece0);
   background-size: 4px 4px, 100% 100%;
   border-radius: 2px;
-  padding: 20px 20px 16px;
+  padding: 13px 14px 10px;
   box-shadow:
-    0 20px 38px -16px rgba(52, 36, 24, .45),
-    0 3px 8px rgba(52, 36, 24, .18);
+    0 16px 30px -14px rgba(52, 36, 24, .4),
+    0 2px 6px rgba(52, 36, 24, .16);
 }
 .paper::before {
   content: "";
   position: absolute;
-  top: -5px; left: 50%;
-  width: 10px; height: 10px;
+  top: -4px; left: 50%;
+  width: 8px; height: 8px;
   border-radius: 50%;
   transform: translateX(-50%);
   background: radial-gradient(circle at 32% 28%, #efe7da, #8e7862 58%, #5c4832);
   box-shadow: 0 2px 4px rgba(52, 36, 24, .4);
 }
 .paper-title {
-  font-size: 13px; font-weight: 600;
-  letter-spacing: 5px;
+  font-size: 10.5px; font-weight: 600;
+  letter-spacing: 4px;
   color: var(--ink);
   text-align: center;
-  padding-bottom: 11px;
+  padding-bottom: 8px;
   border-bottom: 1px solid var(--line);
 }
 
 .notes-paper {
-  left: 3%;
-  top: 4.5%;
-  width: 252px;
+  left: 2.4%;
+  top: 3.5%;
+  width: 192px;
   transform: rotate(-1.3deg);
 }
 .calendar-paper {
-  right: 3%;
-  top: 4.5%;
-  width: 332px;
+  right: 2.4%;
+  top: 3.5%;
+  width: 252px;
   transform: rotate(1.1deg);
 }
 
 /* ---------------- 纪念日倒计时（纸上） ---------------- */
-.countdowns { margin-top: 2px; }
+.countdowns { margin-top: 1px; }
 .count-card {
   display: flex; align-items: baseline; justify-content: space-between;
-  gap: 8px;
-  padding: 11px 1px 10px;
+  gap: 6px;
+  padding: 7px 0 6px;
 }
 .count-card + .count-card { border-top: 1px solid var(--line); }
 .count-info { min-width: 0; }
 .count-title {
-  font-size: 12.5px; font-weight: 600;
-  letter-spacing: 1.5px;
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 1.2px;
   color: var(--ink);
 }
 .count-date {
   font-family: var(--sans);
-  font-size: 9px; letter-spacing: 1px;
+  font-size: 7.5px; letter-spacing: .6px;
   color: var(--accent);
-}
-.count-sub {
-  font-family: var(--sans);
-  font-size: 8.5px; letter-spacing: .6px;
-  color: var(--ink-3);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  max-width: 148px;
 }
 .count-main {
   flex-shrink: 0;
-  display: flex; align-items: baseline; gap: 3px;
+  display: flex; align-items: baseline; gap: 2px;
 }
 .count-main b {
   font-family: var(--num);
-  font-size: 27px; font-weight: 400; line-height: 1;
+  font-size: 21px; font-weight: 400; line-height: 1;
   color: var(--accent);
   font-variant-numeric: tabular-nums;
 }
 .count-main i {
   font-style: normal;
   font-family: var(--sans);
-  font-size: 9px; letter-spacing: 1.5px;
+  font-size: 8px; letter-spacing: 1px;
   color: var(--ink-3);
 }
 
 /* ---------------- 日历（纸上） ---------------- */
-.calendar-card { margin-top: 12px; }
+.calendar-card { margin-top: 8px; }
 .calendar-toolbar {
   display: flex; align-items: center; justify-content: space-between;
-  margin-bottom: 10px;
+  margin-bottom: 7px;
 }
 .calendar-month {
-  font-size: 15px; font-weight: 600;
-  letter-spacing: 4px;
+  font-size: 12.5px; font-weight: 600;
+  letter-spacing: 3px;
   color: var(--ink);
 }
 .cal-nav {
-  width: 28px; height: 28px;
+  width: 22px; height: 22px;
   border: none;
   background: transparent;
   color: var(--ink-3);
   font-family: var(--num);
-  font-size: 17px;
+  font-size: 14px;
   cursor: pointer;
   transition: color .3s ease;
 }
@@ -308,15 +302,15 @@ body {
   display: grid; grid-template-columns: repeat(7, 1fr);
   text-align: center;
   font-family: var(--sans);
-  font-size: 9px; letter-spacing: 1px;
+  font-size: 8px; letter-spacing: .5px;
   color: var(--ink-3);
-  padding-bottom: 6px;
+  padding-bottom: 4px;
   border-bottom: 1px solid var(--line);
 }
 .calendar-grid {
   display: grid; grid-template-columns: repeat(7, 1fr);
-  gap: 1px;
-  margin-top: 4px;
+  gap: 0;
+  margin-top: 2px;
 }
 .cal-day {
   position: relative;
@@ -325,7 +319,7 @@ body {
   align-items: center; justify-content: center;
   border-radius: 50%;
   font-family: var(--num);
-  font-size: 11.5px;
+  font-size: 9.5px;
   color: var(--ink-2);
   cursor: default;
   transition: background .25s ease, color .25s ease;
@@ -333,11 +327,11 @@ body {
 .cal-day.empty { visibility: hidden; }
 .cal-day .lunar {
   font-family: var(--sans);
-  font-size: 7px; letter-spacing: 0;
+  font-size: 6px; letter-spacing: 0;
   color: var(--ink-3);
   margin-top: 0;
   white-space: nowrap;
-  transform: scale(.88);
+  transform: scale(.9);
 }
 .cal-day.today {
   background: var(--accent);
@@ -347,7 +341,7 @@ body {
 .cal-day.marked { cursor: pointer; }
 .cal-day.marked:hover { color: var(--accent); }
 .cal-day.marked .mark {
-  width: 3px; height: 3px;
+  width: 2.5px; height: 2.5px;
   border-radius: 50%;
   margin-top: 1px;
 }
@@ -356,62 +350,61 @@ body {
 .cal-day .day-num { line-height: 1.05; }
 
 .calendar-legend {
-  display: flex; gap: 12px; justify-content: center;
-  margin-top: 10px;
+  display: flex; gap: 10px; justify-content: center;
+  margin-top: 7px;
   font-family: var(--sans);
-  font-size: 8.5px; letter-spacing: 1.5px;
+  font-size: 7.5px; letter-spacing: 1px;
   color: var(--ink-3);
 }
-.calendar-legend span { display: inline-flex; align-items: center; gap: 5px; }
-.dot { width: 4px; height: 4px; border-radius: 50%; display: inline-block; }
+.calendar-legend span { display: inline-flex; align-items: center; gap: 4px; }
+.dot { width: 3.5px; height: 3.5px; border-radius: 50%; display: inline-block; }
 .dot-today { background: var(--accent); }
 .dot-love { background: var(--accent-2); }
 .dot-birthday { background: var(--gold); }
 
 /* 实时计时（纸的底部） */
 .paper-live {
-  margin-top: 12px;
-  padding-top: 10px;
+  margin-top: 8px;
+  padding-top: 7px;
   border-top: 1px solid var(--line);
   text-align: center;
   font-family: var(--sans);
-  font-size: 10px; letter-spacing: 2px;
+  font-size: 8.5px; letter-spacing: 1.5px;
   color: var(--ink-2);
 }
 .paper-live b {
   font-family: var(--num);
-  font-size: 15px; font-weight: 400;
+  font-size: 12px; font-weight: 400;
   color: var(--accent);
   font-variant-numeric: tabular-nums;
 }
 .paper-live .live-time {
   display: inline-block;
-  margin-left: 6px;
-  letter-spacing: 1px;
+  margin-left: 4px;
+  letter-spacing: .5px;
 }
-.paper-live .live-time b { font-size: 12px; color: var(--ink); }
+.paper-live .live-time b { font-size: 10px; color: var(--ink); }
 
 /* ---------------- 墙底滚动的寄语 ---------------- */
 .marquee {
   position: absolute;
   left: 0; right: 0; bottom: 0;
-  height: 50px;
+  height: 38px;
   z-index: 25;
   display: flex; align-items: center;
   overflow: hidden;
-  background: rgba(249, 244, 234, .93);
-  border-top: 1px solid rgba(47, 42, 38, .12);
+  background: linear-gradient(180deg, rgba(38, 28, 20, 0) 0%, rgba(38, 28, 20, .3) 45%, rgba(38, 28, 20, .38) 100%);
 }
 .marquee-track {
   display: flex;
   width: max-content;
-  animation: marquee 52s linear infinite;
+  animation: marquee 60s linear infinite;
 }
 .marquee-track span {
-  padding-right: 70px;
+  padding-right: 52px;
   font-family: var(--serif);
-  font-size: 14px; letter-spacing: 4px;
-  color: var(--ink-2);
+  font-size: 10.5px; letter-spacing: 3.5px;
+  color: rgba(250, 245, 236, .92);
   white-space: nowrap;
 }
 .marquee:hover .marquee-track { animation-play-state: paused; }

@@ -103,8 +103,8 @@
 
     // 墙上两张纸占用的区域（百分比），照片中心避开
     var reserved = [
-      { x1: 1, x2: 25, y1: 1, y2: 58 },   // 左上：纪念日倒计时
-      { x1: 71, x2: 99, y1: 1, y2: 64 }   // 右上：日历
+      { x1: 1, x2: 19, y1: 1, y2: 28 },   // 左上：纪念日倒计时
+      { x1: 77, x2: 99, y1: 1, y2: 42 }   // 右上：日历
     ];
     function inReserved(x, y) {
       for (var k = 0; k < reserved.length; k++) {
@@ -147,7 +147,7 @@
       item.setAttribute('data-index', i);
 
       var cell = cells[i % cells.length] || [10 + rnd() * 80, 20 + rnd() * 55];
-      var wPct = 10 + rnd() * 2.2;
+      var wPct = 9.5 + rnd() * 2;
       var wPx = W * wPct / 100;
       var hPx = wPx * 1.3 + 22;
       var yMin = (hPx / 2 + 8) / H * 100;
@@ -163,7 +163,7 @@
       item.style.setProperty('--x', x.toFixed(2) + '%');
       item.style.setProperty('--y', y.toFixed(2) + '%');
       item.style.setProperty('--w', wPct.toFixed(2) + '%');
-      item.style.setProperty('--tilt', (rnd() * 8 - 4).toFixed(1) + 'deg');
+      item.style.setProperty('--tilt', (rnd() * 6 - 3).toFixed(1) + 'deg');
       item.style.setProperty('--ar', ratios[i % ratios.length]);
       item.style.setProperty('--pin', pin[0]);
       item.style.setProperty('--pin-hi', pin[1]);
@@ -316,7 +316,6 @@
         '<div class="count-info">' +
           '<h3 class="count-title">' + it.title + '</h3>' +
           '<p class="count-date">' + it.date + '</p>' +
-          '<p class="count-sub">' + it.sub + '</p>' +
         '</div>' +
         '<div class="count-main"><b>' + it.main + '</b><i>' + it.unit + '</i></div>' +
         '</article>';
@@ -422,7 +421,7 @@
     var parts = (DATA.letters || []).slice();
     if (DATA.couple.motto) parts.push(DATA.couple.motto);
     parts.push(DATA.couple.left.name + ' ❤ ' + DATA.couple.right.name);
-    var text = parts.filter(Boolean).join('　❦　') + '　❦　';
+    var text = parts.filter(Boolean).join('　·　') + '　·　';
     var span = '<span>' + text + '</span>';
     track.innerHTML = span + span;
   }

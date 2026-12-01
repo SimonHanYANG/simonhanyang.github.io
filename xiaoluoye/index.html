@@ -13,73 +13,57 @@
   <!-- 飘落的落叶 -->
   <div class="petals" id="petals" aria-hidden="true"></div>
 
-  <!-- ============ 第一屏：整面照片墙 ============ -->
+  <!-- ============ 一整面照片墙 ============ -->
   <header class="hero">
     <div class="hero-brand">
       <p class="hero-names">杨涵 <span class="heart">❤</span> 刘思雯</p>
       <h1 class="hero-site">小落叶</h1>
-      <p class="hero-motto">落叶归根，而我归你。</p>
     </div>
 
     <div class="board-frame">
       <div class="board-surface">
+
+        <!-- 墙的主体：很多照片 -->
         <div class="wall" id="photoWall"><!-- 由脚本生成 --></div>
+
+        <!-- 钉在墙上的纪念日倒计时 -->
+        <aside class="paper notes-paper">
+          <h2 class="paper-title">纪念日倒计时</h2>
+          <div class="countdowns" id="countdowns"><!-- 由脚本生成 --></div>
+        </aside>
+
+        <!-- 钉在墙上的日历 -->
+        <aside class="paper calendar-paper">
+          <h2 class="paper-title">纪念日日历</h2>
+          <div class="calendar-card">
+            <div class="calendar-toolbar">
+              <button class="cal-nav" id="calPrev" aria-label="上个月">‹</button>
+              <h3 class="calendar-month" id="calMonth">—</h3>
+              <button class="cal-nav" id="calNext" aria-label="下个月">›</button>
+            </div>
+            <div class="calendar-weekdays">
+              <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+            </div>
+            <div class="calendar-grid" id="calGrid"><!-- 由脚本生成 --></div>
+            <div class="calendar-legend">
+              <span><i class="dot dot-today"></i>今天</span>
+              <span><i class="dot dot-love"></i>纪念日</span>
+              <span><i class="dot dot-birthday"></i>生日</span>
+            </div>
+          </div>
+          <p class="paper-live">
+            我们在一起 <b id="cDays">--</b> 天
+            <span class="live-time"><b id="cHours">--</b> : <b id="cMins">--</b> : <b id="cSecs">--</b></span>
+          </p>
+        </aside>
+
+        <!-- 墙最下面滚动的：写给你的话 -->
+        <div class="marquee">
+          <div class="marquee-track" id="marqueeTrack"><!-- 由脚本生成 --></div>
+        </div>
       </div>
     </div>
-
-    <a class="hero-scroll" href="#time">向下 · 看看我们的日子</a>
   </header>
-
-  <!-- ============ 在一起的时光 ============ -->
-  <section class="section" id="time">
-    <p class="section-label">在一起的时光</p>
-    <div class="counter-row">
-      <div class="counter-cell"><b id="cDays">--</b><i>天</i></div>
-      <div class="counter-cell"><b id="cHours">--</b><i>时</i></div>
-      <div class="counter-cell"><b id="cMins">--</b><i>分</i></div>
-      <div class="counter-cell"><b id="cSecs">--</b><i>秒</i></div>
-    </div>
-    <p class="section-note">自 2026 年 10 月 16 日 17:30 起</p>
-  </section>
-
-  <!-- ============ 重要的日子 ============ -->
-  <section class="section" id="days">
-    <p class="section-label">重要的日子</p>
-    <div class="countdowns" id="countdowns"><!-- 由脚本生成 --></div>
-  </section>
-
-  <!-- ============ 纪念日日历 ============ -->
-  <section class="section" id="calendar">
-    <p class="section-label">纪念日日历</p>
-    <div class="calendar-card">
-      <div class="calendar-toolbar">
-        <button class="cal-nav" id="calPrev" aria-label="上个月">‹</button>
-        <h2 class="calendar-month" id="calMonth">—</h2>
-        <button class="cal-nav" id="calNext" aria-label="下个月">›</button>
-      </div>
-      <div class="calendar-weekdays">
-        <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
-      </div>
-      <div class="calendar-grid" id="calGrid"><!-- 由脚本生成 --></div>
-      <div class="calendar-legend">
-        <span><i class="dot dot-today"></i>今天</span>
-        <span><i class="dot dot-love"></i>纪念日</span>
-        <span><i class="dot dot-birthday"></i>生日</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ 写给你的话 ============ -->
-  <section class="quote-band">
-    <p class="section-label">写给你的话</p>
-    <blockquote class="letters-quote" id="lettersQuote">遇见你之后，四季都变得温柔。</blockquote>
-    <p class="letters-by">—— 杨涵 写给 刘思雯</p>
-    <div class="letters-dots" id="lettersDots" aria-hidden="true"></div>
-  </section>
-
-  <footer class="site-foot">
-    <p><span class="heart">❤</span> 小落叶 · 记录我们的每一天</p>
-  </footer>
 
   <!-- 照片故事弹窗 -->
   <div class="story-overlay" id="storyOverlay" role="dialog" aria-modal="true" aria-hidden="true">

@@ -93,8 +93,6 @@
     var wall = $('#photoWall');
     if (!wall || !DATA.photos) return;
     var count = DATA.photos.length;
-    var cols = Math.max(2, Math.round(Math.sqrt(count * 1.5)));
-    var rows = Math.ceil(count / cols);
 
     // 固定种子的伪随机：每次打开布局一致
     var seed = 20261016;
@@ -102,6 +100,23 @@
       seed = (seed * 1664525 + 1013904223) % 4294967296;
       return seed / 4294967296;
     }
+
+    // 墙上两张纸占用的区域（百分比），照片中心避开
+    var reserved = [
+      { x1: 1, x2: 25, y1: 1, y2: 58 },   // 左上：纪念日倒计时
+      { x1: 71, x2: 99, y1: 1, y2: 64 }   // 右上：日历
+    ];
+    function inReserved(x, y) {
+      for (var k = 0; k < reserved.length; k++) {
+        var r = reserved[k];
+        if (x >= r.x1 && x <= r.x2 && y >= r.y1 && y <= r.y2) return true;
+      }
+      return false;
+    }
+
+    var rect = wall.getBoundingClientRect();
+    var W = rect.width || 1200, H = rect.height || 560;
+
     var pinColors = [
       ['#9c8467', '#f0e9dd', '#6a5339'],   // 木色
       ['#8c8a86', '#f2f0ec', '#5c5a56'],   // 灰
@@ -110,23 +125,45 @@
     ];
     var ratios = ['4 / 5', '1 / 1', '5 / 4', '4 / 5', '3 / 4'];
 
+    // 网格散点：空闲格子 + 抖动
+    var cols = 8, rows = 5;
+    var cells = [];
+    for (var r = 0; r < rows; r++) {
+      for (var c = 0; c < cols; c++) {
+        var cx = ((c + 0.5) / cols) * 100;
+        var cy = 6 + ((r + 0.5) / rows) * 82;
+        if (!inReserved(cx, cy)) cells.push([cx, cy]);
+      }
+    }
+    // 确定性打乱
+    for (var i = cells.length - 1; i > 0; i--) {
+      var j = Math.floor(rnd() * (i + 1));
+      var t = cells[i]; cells[i] = cells[j]; cells[j] = t;
+    }
+
     DATA.photos.forEach(function (photo, i) {
       var item = document.createElement('article');
       item.className = 'photo-item';
       item.setAttribute('data-index', i);
 
-      var col = i % cols, row = Math.floor(i / cols);
-      var w = 15 + rnd() * 6;                       // 照片宽 15%~21%
-      var x = ((col + 0.5) / cols) * 100 + (rnd() * 9 - 4.5);
-      var y = ((row + 0.5) / rows) * 100 + (rnd() * 8 - 4);
-      x = Math.min(100 - w / 2 - 1, Math.max(w / 2 + 1, x));
-      y = Math.min(96, Math.max(4, y));
+      var cell = cells[i % cells.length] || [10 + rnd() * 80, 20 + rnd() * 55];
+      var wPct = 10 + rnd() * 2.2;
+      var wPx = W * wPct / 100;
+      var hPx = wPx * 1.3 + 22;
+      var yMin = (hPx / 2 + 8) / H * 100;
+      var yMax = (H - hPx / 2 - 58) / H * 100;
+      if (yMax < yMin) { yMin = 25; yMax = 60; }
+
+      var x = cell[0] + (rnd() * 8 - 4);
+      var y = yMin + ((cell[1] - 6) / 82) * (yMax - yMin) + (rnd() * 6 - 3);
+      x = Math.min(100 - wPct / 2 - 2, Math.max(wPct / 2 + 2, x));
+      y = Math.min(yMax, Math.max(yMin, y));
 
       var pin = pinColors[i % pinColors.length];
       item.style.setProperty('--x', x.toFixed(2) + '%');
       item.style.setProperty('--y', y.toFixed(2) + '%');
-      item.style.setProperty('--w', w.toFixed(2) + '%');
-      item.style.setProperty('--tilt', (rnd() * 9 - 4.5).toFixed(1) + 'deg');
+      item.style.setProperty('--w', wPct.toFixed(2) + '%');
+      item.style.setProperty('--tilt', (rnd() * 8 - 4).toFixed(1) + 'deg');
       item.style.setProperty('--ar', ratios[i % ratios.length]);
       item.style.setProperty('--pin', pin[0]);
       item.style.setProperty('--pin-hi', pin[1]);
@@ -143,21 +180,24 @@
       wall.appendChild(item);
     });
 
-    // 进入视口时的浮现动画
+    // 进入视口时的浮现动画（带兜底，保证照片一定显示）
+    var all = Array.prototype.slice.call(wall.children);
+    function reveal(el, delay) {
+      setTimeout(function () { el.classList.add('in-view'); }, delay);
+    }
     if ('IntersectionObserver' in window) {
       var io = new IntersectionObserver(function (entries) {
         entries.forEach(function (e) {
           if (e.isIntersecting) {
-            var el = e.target;
-            setTimeout(function () { el.classList.add('in-view'); }, (Array.prototype.indexOf.call(wall.children, el) % 4) * 90);
-            io.unobserve(el);
+            reveal(e.target, (all.indexOf(e.target) % 4) * 90);
+            io.unobserve(e.target);
           }
         });
-      }, { threshold: 0.15 });
-      Array.prototype.forEach.call(wall.children, function (el) { io.observe(el); });
-    } else {
-      Array.prototype.forEach.call(wall.children, function (el) { el.classList.add('in-view'); });
+      }, { threshold: 0.05 });
+      all.forEach(function (el) { io.observe(el); });
     }
+    // 兜底：1 秒后无论如何都显示
+    setTimeout(function () { all.forEach(function (el) { el.classList.add('in-view'); }); }, 1000);
   }
 
   /* ---------------- 照片故事弹窗 ---------------- */
@@ -375,32 +415,16 @@
     }, 60000);
   }
 
-  /* ---------------- 寄语轮播 ---------------- */
-  function initLetters() {
-    var quote = $('#lettersQuote');
-    var dots = $('#lettersDots');
-    if (!quote || !DATA.letters) return;
-    var idx = 0;
-
-    DATA.letters.forEach(function (_, i) {
-      var d = document.createElement('i');
-      if (i === 0) d.className = 'on';
-      d.addEventListener('click', function () { show(i); });
-      dots.appendChild(d);
-    });
-
-    function show(i) {
-      idx = i;
-      quote.style.opacity = 0;
-      setTimeout(function () {
-        quote.textContent = DATA.letters[i];
-        quote.style.opacity = 1;
-      }, 320);
-      Array.prototype.forEach.call(dots.children, function (d, j) {
-        d.className = (j === i) ? 'on' : '';
-      });
-    }
-    setInterval(function () { show((idx + 1) % DATA.letters.length); }, 6500);
+  /* ---------------- 墙底滚动的寄语 ---------------- */
+  function initMarquee() {
+    var track = $('#marqueeTrack');
+    if (!track) return;
+    var parts = (DATA.letters || []).slice();
+    if (DATA.couple.motto) parts.push(DATA.couple.motto);
+    parts.push(DATA.couple.left.name + ' ❤ ' + DATA.couple.right.name);
+    var text = parts.filter(Boolean).join('　❦　') + '　❦　';
+    var span = '<span>' + text + '</span>';
+    track.innerHTML = span + span;
   }
 
   /* ---------------- 启动 ---------------- */
@@ -411,6 +435,6 @@
     initStory();
     buildCountdowns();
     initCalendar();
-    initLetters();
+    initMarquee();
   });
 })();

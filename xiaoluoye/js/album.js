@@ -1,10 +1,11 @@
 /* ============================================================
-   小落叶 · 纪念相册（电子翻页相册）
+   小落叶 · 纪念相册（album.html）—— 3D 时光空间
    ------------------------------------------------------------
    · ALBUM_EXTRA：相册里新增的 21~40 张照片（把照片换成你们
      自己的即可，格式与 data.js 的 photos 相同）
-   · 相册内容 = data.js 的 photos（前 20 张）+ 上面的新照片，
-     中间穿插几句情话页，最后一页是「未完待续」
+   · ALBUM_QUOTES：漂浮在 3D 空间里的情话卡片
+   · 照片散布在一个 3D 空间里，滚动 / 拖动 / 滑动就能像飞行
+     一样慢慢深入，靠近每一张照片；点照片看背后的故事
    ============================================================ */
 window.ALBUM_EXTRA = [
   { src: 'photos/photo-21.jpg', title: '晚风', date: '2026 · 秋', caption: '风把你的头发吹乱了，我假装顺手帮你别好' },
@@ -29,7 +30,7 @@ window.ALBUM_EXTRA = [
   { src: 'photos/photo-40.jpg', title: '日常', date: '2027 · 冬', caption: '最想要的，不过一屋两人三餐四季' }
 ];
 
-/* 穿插在相册中间的情话页 */
+/* 漂浮在 3D 空间里的情话卡片 */
 window.ALBUM_QUOTES = [
   { text: '落叶归根，而我归你。', sign: '小落叶' },
   { text: '想把每一个有你的日子，都装订成册。', sign: '写在相册扉页' },
@@ -43,218 +44,321 @@ window.ALBUM_QUOTES = [
   'use strict';
 
   var $ = function (sel) { return document.querySelector(sel); };
+  var scene = $('#spaceScene');
+  var world = $('#spaceWorld');
+  if (!scene || !world) return;
 
-  /* ---------------- 组装相册内容 ---------------- */
+  /* ---------------- 数据 ---------------- */
   var basePhotos = (window.SITE_DATA && window.SITE_DATA.photos) || [];
   var photos = basePhotos.concat(window.ALBUM_EXTRA || []);
   var quotes = window.ALBUM_QUOTES || [];
+  var N = photos.length;
 
-  var sides = [{ type: 'cover' }];
-  photos.forEach(function (p, i) {
-    sides.push({ type: 'photo', photo: p, n: i + 1, total: photos.length });
-    if ((i + 1) % 8 === 0) {
-      var q = quotes[Math.floor((i + 1) / 8) - 1];
-      if (q) sides.push({ type: 'quote', text: q.text, sign: q.sign });
-    }
-  });
-  // 相册尾页再放一句情话，让封底正好落在叶子背面
-  var tail = quotes[Math.floor(photos.length / 8)];
-  if (tail) sides.push({ type: 'quote', text: tail.text, sign: tail.sign });
+  /* ---------------- 空间布局参数 ---------------- */
+  var P = 1200;          // 视角（与 css perspective 一致）
+  var DEPTH = 15800;     // 空间总深度（慢慢飞进去）
+  var END_Z = DEPTH + 620;
 
-  sides.push({ type: 'back' });
-  // 封底必须是最后一张叶子的背面（奇数下标）；否则在它前面补一页空白衬页
-  if (sides.length % 2) sides.splice(sides.length - 1, 0, { type: 'blank' });
+  // 固定种子的伪随机，保证每次打开布局一致
+  var seed = 20261016;
+  function rnd() {
+    seed = (seed * 1664525 + 1013904223) % 4294967296;
+    return seed / 4294967296;
+  }
 
-  var leafCount = sides.length / 2;
+  /* ---------------- 生成漂浮的照片 / 卡片 ---------------- */
+  var items = []; // { el, z, photo, fade }
 
-  /* ---------------- 页面 HTML ---------------- */
+  function makeItem(cls, z, xsf, ysf, w, tilt, inner) {
+    var el = document.createElement('div');
+    el.className = 'space-item ' + cls;
+    el.style.width = w + 'px';
+    el.innerHTML = inner;
+    world.appendChild(el);
+    var it = { el: el, z: z, xsf: xsf, ysf: ysf, tilt: tilt };
+    items.push(it);
+    place(it);
+    return it;
+  }
+
+  function photoInner(p) {
+    return '<figure class="space-photo">' +
+      '<img src="' + esc(p.src) + '" alt="' + esc(p.title) + '" loading="lazy" draggable="false">' +
+      '<figcaption><b>' + esc(p.title) + '</b><span>' + esc(p.date) + '</span></figcaption>' +
+      '</figure>';
+  }
+
   function esc(s) {
     return String(s == null ? '' : s)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
-  function photoPageHTML(side) {
-    var p = side.photo;
-    var tilt = ((side.n % 5) - 2) * 0.7; // 轻微歪斜，钉得随性一点
-    return '' +
-      '<div class="page-inner">' +
-        '<figure class="alb-photo" style="--tilt:' + tilt.toFixed(1) + 'deg">' +
-          '<i class="alb-tape" aria-hidden="true"></i>' +
-          '<img src="' + esc(p.src) + '" alt="' + esc(p.title) + '" loading="lazy">' +
-        '</figure>' +
-        '<p class="alb-date">' + esc(p.date) + '</p>' +
-        '<h2 class="alb-title">' + esc(p.title) + '</h2>' +
-        '<p class="alb-caption">' + esc(p.caption) + '</p>' +
-        '<p class="alb-pnum">' + side.n + ' / ' + side.total + '</p>' +
-      '</div>';
+  // 主照片：沿深度均匀撒开，屏幕坐标用极坐标偏心分布（中间留出飞行通道）
+  for (var i = 0; i < N; i++) {
+    var z = 620 + (i + 0.5) / N * (DEPTH - 1650) + (rnd() - 0.5) * 320;
+    var ang = rnd() * Math.PI * 2;
+    var rad = 0.12 + rnd() * 0.82;
+    var w = 168 + rnd() * 150;
+    var it = makeItem('space-main', z,
+      Math.cos(ang) * rad, Math.sin(ang) * rad * 0.86,
+      w, (rnd() - 0.5) * 11, photoInner(photos[i]));
+    it.photo = i;
   }
 
-  function quotePageHTML(side) {
-    return '' +
-      '<div class="page-inner page-inner-quote">' +
-        '<i class="alb-leaf-glyph" aria-hidden="true"></i>' +
-        '<p class="alb-quote">' + esc(side.text) + '</p>' +
-        '<p class="alb-quote-sign">' + esc(side.sign) + '</p>' +
-      '</div>';
+  // 回声照片：每张照片在更深处再出现两次（更小、更歪），
+  // 并一直延伸到航线尽头之后，作为环绕四周的背景照片墙
+  for (var r = 0; r < 2; r++) {
+    for (var j = 0; j < N; j++) {
+      var z2 = 900 + (j + 0.5) / N * (DEPTH + 2900) + (rnd() - 0.5) * 1100 + 380 + r * 240;
+      if (z2 > DEPTH + 3900) z2 = DEPTH + 3900 - rnd() * 500;
+      if (z2 < 700) z2 = 700 + rnd() * 300;
+      var ang2 = rnd() * Math.PI * 2;
+      var rad2 = 0.1 + rnd() * 0.88;
+      var it2 = makeItem('space-echo', z2,
+        Math.cos(ang2) * rad2, Math.sin(ang2) * rad2 * 0.9,
+        96 + rnd() * 92, (rnd() - 0.5) * 16, photoInner(photos[j]));
+      it2.photo = j;
+    }
   }
 
-  function coverHTML() {
-    return '' +
-      '<div class="page-inner page-inner-cover">' +
-        '<div class="alb-cover-frame">' +
-          '<p class="alb-cover-kicker">小落叶 · 电子纪念册</p>' +
-          '<h1 class="alb-cover-title">我们的<br>纪念册</h1>' +
-          '<i class="alb-cover-rule" aria-hidden="true"></i>' +
-          '<p class="alb-cover-names">杨涵 <span class="heart">❤</span> 刘思雯</p>' +
-          '<p class="alb-cover-date">2026.10.16 —— 至今</p>' +
-        '</div>' +
-        '<p class="alb-cover-hint">点击翻页 · 或按 → 键</p>' +
-      '</div>';
+  // 尘埃照片：更小的缩略图撒满整个空间，飞进去时四面八方都是照片
+  for (var d = 0; d < 2 * N; d++) {
+    var z3 = 750 + (d + 0.5) / (2 * N) * (DEPTH + 2700) + (rnd() - 0.5) * 700;
+    if (z3 > DEPTH + 3800) z3 = DEPTH + 3800 - rnd() * 400;
+    if (z3 < 650) z3 = 650 + rnd() * 250;
+    var ang3 = rnd() * Math.PI * 2;
+    var rad3 = 0.08 + rnd() * 0.95;
+    var it3 = makeItem('space-dust', z3,
+      Math.cos(ang3) * rad3, Math.sin(ang3) * rad3 * 0.92,
+      52 + rnd() * 62, (rnd() - 0.5) * 20,
+      '<figure class="space-photo space-thumb">' +
+      '<img src="' + esc(photos[d % N].src) + '" alt="" loading="lazy" draggable="false"></figure>');
+    it3.photo = d % N;
   }
 
-  function backHTML() {
-    return '' +
-      '<div class="page-inner page-inner-cover">' +
-        '<div class="alb-cover-frame">' +
-          '<i class="alb-leaf-glyph big" aria-hidden="true"></i>' +
-          '<h1 class="alb-cover-title small">未完待续</h1>' +
-          '<p class="alb-cover-date">我们的故事，还在继续。</p>' +
-        '</div>' +
-        '<p class="alb-cover-hint"><a class="alb-back-link" href="index.html">← 回到照片墙</a></p>' +
-      '</div>';
+  // 情话卡片：深色小牌子，散在飞行途中
+  for (var q = 0; q < quotes.length; q++) {
+    var qz = 2100 + (q + 0.5) / quotes.length * (DEPTH - 3400);
+    var qa = rnd() * Math.PI * 2;
+    var qr = 0.16 + rnd() * 0.42;
+    makeItem('space-quote', qz,
+      Math.cos(qa) * qr, Math.sin(qa) * qr * 0.8,
+      268 + rnd() * 70, (rnd() - 0.5) * 7,
+      '<div class="quote-plate"><p>' + esc(quotes[q].text) + '</p><span>' + esc(quotes[q].sign) + '</span></div>');
   }
 
-  function sideHTML(side) {
-    if (!side || side.type === 'blank') return '';
-    if (side.type === 'cover') return coverHTML();
-    if (side.type === 'back') return backHTML();
-    if (side.type === 'quote') return quotePageHTML(side);
-    return photoPageHTML(side);
+  // 尽头：未完待续
+  var endItem = makeItem('space-end', END_Z, 0, 0, 460, -1.2,
+    '<div class="end-card"><i class="end-leaf"></i><h2>未完待续</h2>' +
+    '<p>我们的故事，还在继续。</p>' +
+    '<a class="end-link" href="index.html">← 回到照片墙</a></div>');
+
+  /* ---------------- 位置计算（响应式） ----------------
+     照片撒在一条"时光隧道"里：远处的照片聚向中央成小照片云，
+     靠近时放大、掠过屏幕两侧飞走 —— 就是视频里的穿梭感。
+     横向用 sqrt 透视补偿：既铺满画面，又不会飞近时一下子甩出屏幕 */
+  function place(it) {
+    var vw = Math.max(document.documentElement.clientWidth, 320);
+    var vh = Math.max(document.documentElement.clientHeight, 480);
+    var k = Math.sqrt((P + it.z) / P);
+    var x = it.xsf * vw * 0.42 * k;
+    var y = it.ysf * vh * 0.46 * k;
+    it.el.style.transform =
+      'translate(-50%, -50%) translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,' +
+      (-it.z).toFixed(1) + 'px) rotate(' + it.tilt.toFixed(2) + 'deg)';
   }
 
-  /* ---------------- 渲染叶子（每张叶子有正反两面） ---------------- */
-  var book = $('#albumBook');
-  if (!book) return;
+  function placeAll() { for (var i = 0; i < items.length; i++) place(items[i]); }
 
-  for (var k = 0; k < leafCount; k++) {
-    var leaf = document.createElement('div');
-    leaf.className = 'leaf';
-    leaf.dataset.k = String(k);
+  /* ---------------- 飞行相机 ---------------- */
+  var cur = 0, target = 0;
+  var MAX = DEPTH;
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    var s1 = sides[k * 2], s2 = sides[k * 2 + 1];
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
 
-    var front = document.createElement('div');
-    front.className = 'leaf-face leaf-front';
-    front.innerHTML = '<div class="page page-front' + (s1 && s1.type === 'cover' ? ' page-cover' : '') + '">' +
-      sideHTML(s1) + '</div>';
+  function render() {
+    cur += (target - cur) * (reduceMotion ? 1 : 0.075);
+    if (Math.abs(target - cur) < 0.4) cur = target;
 
-    var back = document.createElement('div');
-    back.className = 'leaf-face leaf-back';
-    back.innerHTML = '<div class="page page-back' + (s2 && s2.type === 'back' ? ' page-back-cover' : '') + '">' +
-      sideHTML(s2) + '</div>';
+    // 轻微的蛇形航线，飞行感更强
+    var prog = cur / DEPTH;
+    var camX = Math.sin(prog * Math.PI * 2.2) * 150;
+    var camY = Math.cos(prog * Math.PI * 1.7) * 95;
+    world.style.transform = 'translate3d(' + (-camX).toFixed(1) + 'px,' + (-camY).toFixed(1) + 'px,' + cur.toFixed(1) + 'px)';
 
-    leaf.appendChild(front);
-    leaf.appendChild(back);
-    book.appendChild(leaf);
-  }
-
-  var leafEls = Array.prototype.slice.call(book.querySelectorAll('.leaf'));
-
-  /* ---------------- 翻页逻辑 ---------------- */
-  var current = 0; // 已经翻过去的叶子数
-  var animating = 0;
-
-  function applyState() {
-    leafEls.forEach(function (leaf, k) {
-      var flipped = k < current;
-      leaf.classList.toggle('flipped', flipped);
-      if (!leaf.dataset.animating) {
-        leaf.style.zIndex = flipped ? String(k + 1) : String(leafCount - k);
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      var dist = it.z - cur;                 // 离相机的距离
+      if (dist < -140) {                     // 已飞过身后
+        if (it.el.style.visibility !== 'hidden') {
+          it.el.style.visibility = 'hidden';
+          it.el.style.opacity = '0';
+        }
+        continue;
       }
-    });
-    book.classList.toggle('opened', current > 0);
-    book.classList.toggle('end', current >= leafCount);
-    updateIndicator();
-  }
-
-  function updateIndicator() {
-    var numEl = $('#pageNum');
-    var totalEl = $('#pageTotal');
-    var prevBtnEl = $('#prevPage');
-    var nextBtnEl = $('#nextPage');
-    if (prevBtnEl) prevBtnEl.disabled = current <= 0;
-    if (nextBtnEl) nextBtnEl.disabled = current >= leafCount;
-    if (!numEl) return;
-    if (current === 0) {
-      numEl.textContent = '封面';
-    } else {
-      var left = current * 2 - 1;
-      var right = Math.min(current * 2, sides.length - 1);
-      numEl.textContent = left === right ? ('第 ' + left + ' 页') : ('第 ' + left + '–' + right + ' 页');
+      var op = 1;
+      if (dist > 4200) op = clamp(1 - (dist - 4200) / 26000, 0.3, 1); // 远处淡淡薄雾
+      if (dist < 300) op *= clamp((dist + 160) / 460, 0, 1);          // 贴近相机时淡出
+      if (it.el.style.visibility === 'hidden') it.el.style.visibility = '';
+      it.el.style.opacity = op.toFixed(3);
     }
-    if (totalEl) totalEl.textContent = String(sides.length - 1);
+
+    // 进度条 / 计数
+    var bar = $('#progressBar');
+    if (bar) bar.style.width = clamp(prog * 100, 0, 100).toFixed(1) + '%';
+    var passed = 0;
+    for (var p = 0; p < items.length; p++) {
+      if (items[p].photo != null && items[p].el.classList.contains('space-main') && items[p].z - cur < -140) passed++;
+    }
+    var cnt = $('#passedCount');
+    if (cnt) cnt.textContent = String(passed);
+
+    if (Math.abs(target - cur) > 0.4) requestAnimationFrame(render);
+    else animating = false;
   }
 
-  function turn(dir) {
-    var target = current + dir;
-    if (target < 0 || target > leafCount) return;
-    var k = dir > 0 ? current : current - 1;
-    var leaf = leafEls[k];
-    if (!leaf) return;
-
-    animating++;
-    leaf.dataset.animating = '1';
-    leaf.style.zIndex = '999';
-    var done = function () {
-      leaf.removeEventListener('transitionend', done);
-      delete leaf.dataset.animating;
-      leaf.style.zIndex = '';
-      animating--;
-      applyState();
-    };
-    leaf.addEventListener('transitionend', done);
-    setTimeout(function () { if (leaf.dataset.animating) done(); }, 1200); // 兜底
-
-    current = target;
-    applyState();
-    var hint = $('#albumHint');
-    if (hint) hint.hidden = true;
+  var animating = false;
+  function kick() {
+    if (!animating) { animating = true; requestAnimationFrame(render); }
   }
 
-  /* ---------------- 交互 ---------------- */
-  var prevBtn = $('#prevPage');
-  var nextBtn = $('#nextPage');
-  if (prevBtn) prevBtn.addEventListener('click', function () { turn(-1); });
-  if (nextBtn) nextBtn.addEventListener('click', function () { turn(1); });
+  function moveTo(v, instant) {
+    target = clamp(v, 0, MAX);
+    if (instant) cur = target;
+    kick();
+    hideHint();
+  }
+  function moveBy(d) { moveTo(target + d); }
 
-  // 点击书页翻页：左半本往回翻，右半本往后翻（链接除外）
-  book.addEventListener('click', function (e) {
-    if (e.target.closest('a, button')) return;
-    var box = book.getBoundingClientRect();
-    turn(e.clientX - box.left < box.width / 2 ? -1 : 1);
+  /* ---------------- 交互：滚轮 / 拖拽 / 滑动 / 按钮 / 键盘 ---------------- */
+  function hideHint() {
+    var h = $('#spaceHint');
+    if (h && !h.dataset.used) { h.dataset.used = '1'; h.classList.add('used'); }
+  }
+
+  scene.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    var d = e.deltaY * (e.deltaMode === 1 ? 22 : 1.1);
+    moveBy(d);
+  }, { passive: false });
+
+  // 鼠标拖拽
+  var dragging = false, lastY = 0, dragDist = 0;
+  scene.addEventListener('mousedown', function (e) {
+    dragging = true; lastY = e.clientY; dragDist = 0;
+    scene.classList.add('dragging');
+    e.preventDefault();
+  });
+  window.addEventListener('mousemove', function (e) {
+    if (!dragging) return;
+    var dy = e.clientY - lastY;
+    lastY = e.clientY;
+    dragDist += Math.abs(dy);
+    moveBy(-dy * 3.2);
+  });
+  window.addEventListener('mouseup', function () {
+    dragging = false;
+    scene.classList.remove('dragging');
+    setTimeout(function () { dragDist = 0; }, 60);
   });
 
+  // 触屏滑动（单指）/ 双指捏合缩放
+  var touchY = null, pinchDist = null;
+  scene.addEventListener('touchstart', function (e) {
+    if (e.touches.length === 1) {
+      touchY = e.touches[0].clientY;
+      dragDist = 0;
+    } else if (e.touches.length === 2) {
+      pinchDist = Math.abs(e.touches[0].clientY - e.touches[1].clientY);
+    }
+  }, { passive: true });
+  scene.addEventListener('touchmove', function (e) {
+    e.preventDefault();
+    if (e.touches.length === 1 && touchY != null) {
+      var dy = e.touches[0].clientY - touchY;
+      touchY = e.touches[0].clientY;
+      dragDist += Math.abs(dy);
+      moveBy(-dy * 3.4);
+    } else if (e.touches.length === 2 && pinchDist != null) {
+      var d = Math.abs(e.touches[0].clientY - e.touches[1].clientY);
+      moveBy((d - pinchDist) * 9);
+      pinchDist = d;
+    }
+  }, { passive: false });
+  scene.addEventListener('touchend', function () {
+    touchY = null; pinchDist = null;
+    setTimeout(function () { dragDist = 0; }, 60);
+  });
+
+  // 缩放按钮
+  var zin = $('#zoomIn'), zout = $('#zoomOut');
+  if (zin) zin.addEventListener('click', function () { moveBy(1500); });
+  if (zout) zout.addEventListener('click', function () { moveBy(-1500); });
+
+  // 键盘
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
-      e.preventDefault();
-      turn(1);
-    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
-      e.preventDefault();
-      turn(-1);
+    var k = e.key;
+    if (k === 'ArrowDown' || k === 'ArrowRight' || k === ' ' || k === 'PageDown') {
+      e.preventDefault(); moveBy(1400);
+    } else if (k === 'ArrowUp' || k === 'ArrowLeft' || k === 'PageUp') {
+      e.preventDefault(); moveBy(-1400);
+    } else if (k === 'Home') {
+      e.preventDefault(); moveTo(0);
+    } else if (k === 'End') {
+      e.preventDefault(); moveTo(MAX);
+    } else if (k === 'Escape') {
+      closeDetail();
     }
   });
 
-  // 触屏滑动翻页
-  var touchX = null;
-  book.addEventListener('touchstart', function (e) {
-    touchX = e.touches[0].clientX;
-  }, { passive: true });
-  book.addEventListener('touchend', function (e) {
-    if (touchX == null) return;
-    var dx = e.changedTouches[0].clientX - touchX;
-    if (Math.abs(dx) > 40) turn(dx < 0 ? 1 : -1);
-    touchX = null;
-  }, { passive: true });
+  /* ---------------- 点照片看故事 ---------------- */
+  var detail = $('#spaceDetail');
+  var detailIdx = -1;
+
+  function openDetail(idx) {
+    if (!detail || idx < 0 || idx >= photos.length) return;
+    detailIdx = idx;
+    var p = photos[idx];
+    $('#detailImg').src = p.src;
+    $('#detailImg').alt = p.title;
+    $('#detailDate').textContent = p.date;
+    $('#detailTitle').textContent = p.title;
+    $('#detailCaption').textContent = p.caption;
+    detail.hidden = false;
+    detail.classList.add('open');
+  }
+  function closeDetail() {
+    if (!detail || detail.hidden) return;
+    detail.classList.remove('open');
+    detail.hidden = true;
+  }
+  function stepDetail(d) {
+    if (detailIdx < 0) return;
+    openDetail((detailIdx + d + photos.length) % photos.length);
+  }
+
+  world.addEventListener('click', function (e) {
+    if (dragDist > 7) return; // 拖拽不算点击
+    var item = e.target.closest('.space-item');
+    if (!item) return;
+    var rec = items.filter(function (it) { return it.el === item; })[0];
+    if (rec && rec.photo != null) openDetail(rec.photo);
+    else if (item.classList.contains('space-end')) {
+      var link = e.target.closest('a');
+      if (link) return; // 链接自己跳
+    }
+  });
+
+  var dClose = $('#detailClose');
+  if (dClose) dClose.addEventListener('click', closeDetail);
+  var dPrev = $('#detailPrev');
+  if (dPrev) dPrev.addEventListener('click', function () { stepDetail(-1); });
+  var dNext = $('#detailNext');
+  if (dNext) dNext.addEventListener('click', function () { stepDetail(1); });
+  if (detail) detail.addEventListener('click', function (e) {
+    if (e.target === detail) closeDetail();
+  });
 
   /* ---------------- 飘落的落叶 ---------------- */
   (function initPetals() {
@@ -276,5 +380,16 @@ window.ALBUM_QUOTES = [
     }
   })();
 
-  applyState();
+  /* ---------------- 启动 ---------------- */
+  var resizeTimer = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () { placeAll(); kick(); }, 120);
+  });
+
+  var totalEl = $('#photoTotal');
+  if (totalEl) totalEl.textContent = String(N);
+
+  placeAll();
+  kick();
 })();

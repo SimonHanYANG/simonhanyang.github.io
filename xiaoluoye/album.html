@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>纪念相册 · 杨涵 ♥ 刘思雯 | 小落叶</title>
-  <meta name="description" content="小落叶 · 纪念相册 —— 杨涵与刘思雯的电子照片册，一页一页，翻过我们的每一天。">
+  <meta name="description" content="小落叶 · 纪念相册 —— 一个 3D 时光空间，滚动滑动，慢慢走进我们的每一张照片。">
   <link rel="icon" href="photos/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/album.css">
@@ -14,28 +14,47 @@
   <!-- 飘落的落叶 -->
   <div class="petals" id="petals" aria-hidden="true"></div>
 
-  <div class="album-wrap">
-    <header class="album-top">
-      <a class="album-back" href="index.html">← 回到照片墙</a>
-      <div class="album-heading">
-        <p class="album-names">杨涵 <span class="heart">❤</span> 刘思雯</p>
-        <h1 class="album-title">纪念相册</h1>
-      </div>
-      <span class="album-top-right">小落叶</span>
-    </header>
+  <!-- ============ 3D 时光空间 ============ -->
+  <div class="space-scene" id="spaceScene" aria-label="3D 纪念相册">
+    <div class="space-world" id="spaceWorld"><!-- 照片和卡片由 js/album.js 生成 --></div>
+  </div>
 
-    <main class="book-stage">
-      <div class="album-book" id="albumBook">
-        <!-- 相册叶子由 js/album.js 生成 -->
-      </div>
-    </main>
+  <!-- 顶部 -->
+  <header class="space-top">
+    <a class="album-back" href="index.html">← 回到照片墙</a>
+    <div class="space-heading">
+      <p class="space-names">杨涵 <span class="heart">❤</span> 刘思雯</p>
+      <h1 class="space-title">时光相册</h1>
+    </div>
+    <span class="space-brand">小落叶</span>
+  </header>
 
-    <nav class="album-nav">
-      <button class="nav-btn" id="prevPage">‹ 上一页</button>
-      <p class="page-indicator"><b id="pageNum">封面</b> <span>/ 共 <span id="pageTotal">--</span> 页</span></p>
-      <button class="nav-btn" id="nextPage">下一页 ›</button>
-    </nav>
-    <p class="album-hint" id="albumHint">点击书页左右两侧 · 或用 ← / → 键翻页</p>
+  <!-- 底部提示 / 进度 -->
+  <div class="space-hud">
+    <div class="space-progress"><i id="progressBar"></i></div>
+    <p class="space-hint" id="spaceHint">滚动滚轮 · 上下拖动 —— 穿梭进我们的时光，点照片看背后的故事</p>
+    <p class="space-counter">已走过 <b id="passedCount">0</b> / <span id="photoTotal">40</span> 张</p>
+  </div>
+
+  <!-- 缩放按钮 -->
+  <div class="space-zoom">
+    <button class="zoom-btn" id="zoomIn" aria-label="向前进">＋</button>
+    <button class="zoom-btn" id="zoomOut" aria-label="往后退">－</button>
+  </div>
+
+  <!-- 照片详情 -->
+  <div class="space-detail" id="spaceDetail" role="dialog" aria-modal="true" hidden>
+    <button class="detail-close" id="detailClose" aria-label="关闭">✕</button>
+    <button class="detail-arrow detail-prev" id="detailPrev" aria-label="上一张">‹</button>
+    <button class="detail-arrow detail-next" id="detailNext" aria-label="下一张">›</button>
+    <figure class="detail-card">
+      <div class="detail-photo"><img id="detailImg" src="" alt=""></div>
+      <figcaption>
+        <p class="detail-date" id="detailDate"></p>
+        <h2 class="detail-title" id="detailTitle"></h2>
+        <p class="detail-caption" id="detailCaption"></p>
+      </figcaption>
+    </figure>
   </div>
 
   <script src="js/data.js"></script>

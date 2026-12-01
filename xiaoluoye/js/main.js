@@ -88,13 +88,20 @@
     setInterval(tick, 1000);
   }
 
-  /* ---------------- 照片墙（画廊式行排列 + 轻轻浮动） ---------------- */
+  /* ============================================================
+     照片墙排布 ·「凌乱美」
+     ------------------------------------------------------------
+     · 略显凌乱、略微遮盖：聚簇散点 + 轻微叠压 + 随机歪斜
+     · 数量自适应（三级）：
+       1) 照片少   → 放大、更散、叠压更明显
+       2) 照片多   → 自动缩小，保证每张只被遮住小角
+       3) 非常多   → 超出容量时每次打开随机抽一组轮换展示
+     ============================================================ */
   function initWall() {
     var wall = $('#photoWall');
     if (!wall || !DATA.photos) return;
-    var count = DATA.photos.length;
 
-    // 固定种子的伪随机：每次打开布局一致
+    // 固定种子的伪随机：同一次打开布局一致
     var seed = 20261016;
     function rnd() {
       seed = (seed * 1664525 + 1013904223) % 4294967296;
@@ -103,70 +110,126 @@
 
     var rect = wall.getBoundingClientRect();
     var W = rect.width || 1200, H = rect.height || 560;
+    var usableH = H - 58;                     // 底部留给滚动寄语
+
+    // 墙上两张纸的位置（百分比），照片中心避开
+    var reserved = [
+      { x1: 1, x2: 20, y1: 1, y2: 30 },       // 左上：纪念日倒计时
+      { x1: 76, x2: 99, y1: 1, y2: 44 }       // 右上：日历
+    ];
+    function inReserved(xPct, yPct) {
+      for (var k = 0; k < reserved.length; k++) {
+        var r = reserved[k];
+        if (xPct >= r.x1 && xPct <= r.x2 && yPct >= r.y1 && yPct <= r.y2) return true;
+      }
+      return false;
+    }
+
+    // —— 数量自适应 ——
+    function capacityFor(w) {
+      var h = w * 1.28 + 14;
+      return Math.floor((W * usableH * 0.62) / (w * h * 0.78));
+    }
+    var W_MIN = 118, W_MAX = 205;
+
+    var show = DATA.photos.map(function (_, i) { return i; });
+    if (show.length > capacityFor(W_MIN)) {
+      // 三级：照片太多，每次打开随机抽一组轮换
+      var cap = capacityFor(W_MIN);
+      for (var s = show.length - 1; s > 0; s--) {
+        var q = Math.floor(Math.random() * (s + 1));
+        var tmp = show[s]; show[s] = show[q]; show[q] = tmp;
+      }
+      show = show.slice(0, cap).sort(function (a, b) { return a - b; });
+    }
+    var M = show.length;
+
+    // 二级：数量越多照片越小（保证只被遮住小角）
+    var wPx = Math.sqrt((W * usableH * 0.62) / (M * 0.96));
+    wPx = Math.min(W_MAX, Math.max(W_MIN, wPx));
+    var hPx = wPx * 1.28 + 14;
+
+    var halfWPct = (wPx / 2 / W) * 100 + 1.5;
+    var halfHPct = (hPx / 2 / H) * 100 + 1.5;
+
+    // 聚簇中心：凌乱美的来源（有的地方密、有的地方留白）
+    var clusters = [];
+    for (var c = 0; c < 4; c++) clusters.push([14 + rnd() * 72, 14 + rnd() * 62]);
+
+    // 椭圆最小间距：相邻允许轻微叠压（≈20%）
+    var placed = [];
+    var minDx = wPx * 0.8, minDy = hPx * 0.74;
+
+    function tryPlace() {
+      for (var t = 0; t < 400; t++) {
+        var xPct, yPct;
+        if (rnd() < 0.62) {
+          var cl = clusters[Math.floor(rnd() * clusters.length)];
+          xPct = cl[0] + (rnd() * 22 - 11);
+          yPct = cl[1] + (rnd() * 24 - 12);
+        } else {
+          xPct = halfWPct + rnd() * (98 - 2 * halfWPct);
+          yPct = halfHPct + rnd() * (88 - 2 * halfHPct);
+        }
+        if (xPct < halfWPct || xPct > 99 - halfWPct) continue;
+        if (yPct < halfHPct || yPct > 92 - halfHPct) continue;
+        if (inReserved(xPct, yPct)) continue;
+        var x = xPct / 100 * W, y = yPct / 100 * H;
+        var okAll = true;
+        for (var p = 0; p < placed.length; p++) {
+          var dx = (x - placed[p][0]) / minDx, dy = (y - placed[p][1]) / minDy;
+          if (dx * dx + dy * dy < 1) { okAll = false; break; }
+        }
+        if (okAll) { placed.push([x, y]); return [xPct, yPct]; }
+      }
+      return null;
+    }
 
     var pinColors = [
-      ['#9c8467', '#f0e9dd', '#6a5339'],   // 木色
-      ['#8c8a86', '#f2f0ec', '#5c5a56'],   // 灰
-      ['#b08d57', '#f5e6c8', '#7a5c33'],   // 黄铜
-      ['#a5727a', '#f4dfe1', '#6e444c']    // 藕粉
+      ['#9c8467', '#f0e9dd', '#6a5339'],      // 木色
+      ['#8c8a86', '#f2f0ec', '#5c5a56'],      // 灰
+      ['#b08d57', '#f5e6c8', '#7a5c33'],      // 黄铜
+      ['#a5727a', '#f4dfe1', '#6e444c']       // 藕粉
     ];
     var ratios = ['4 / 5', '1 / 1', '5 / 4', '4 / 5', '3 / 4'];
 
-    // 三行画廊式排布：第一行居中避开两角的纸，二三行通栏
-    var rowsPlan = [
-      { count: 4, x0: 21, x1: 75 },
-      { count: 8, x0: 3.5, x1: 96.5 },
-      { count: 8, x0: 3.5, x1: 96.5 }
-    ];
-    var usableH = H - 78;               // 底部留给滚动寄语
-    var rowH = usableH / rowsPlan.length;
+    show.forEach(function (pi, i) {
+      var item = document.createElement('article');
+      item.className = 'photo-item';
+      item.setAttribute('data-index', pi);
 
-    var idx = 0;
-    rowsPlan.forEach(function (row, ri) {
-      var slotW = ((row.x1 - row.x0) / 100 * W) / row.count;
-      var cyBase = 8 + rowH * (ri + 0.5);
-      for (let k = 0; k < row.count && idx < count; k++, idx++) {
-        const pi = idx;
-        var item = document.createElement('article');
-        item.className = 'photo-item';
-        item.setAttribute('data-index', pi);
-
-        // 照片宽度：行内轻微变化，太高就收窄
-        var wPx = slotW * (0.86 + rnd() * 0.2);
-        var maxH = rowH * 0.92 - 16;
-        if (wPx * 1.28 + 16 > maxH) wPx = (maxH - 16) / 1.28;
-        var wPct = wPx / W * 100;
-
-        var x = ((row.x0 / 100 * W) + slotW * (k + 0.5) + (rnd() * 18 - 9)) / W * 100;
-        var y = ((cyBase + (rnd() * 24 - 12)) / H * 100);
-        x = Math.min(100 - wPct / 2 - 1.5, Math.max(wPct / 2 + 1.5, x));
-
-        var pin = pinColors[pi % pinColors.length];
-        item.style.setProperty('--x', x.toFixed(2) + '%');
-        item.style.setProperty('--y', y.toFixed(2) + '%');
-        item.style.setProperty('--w', wPct.toFixed(2) + '%');
-        item.style.setProperty('--tilt', (rnd() * 4.8 - 2.4).toFixed(1) + 'deg');
-        item.style.setProperty('--ar', ratios[pi % ratios.length]);
-        item.style.setProperty('--pin', pin[0]);
-        item.style.setProperty('--pin-hi', pin[1]);
-        item.style.setProperty('--pin-dark', pin[2]);
-        item.style.setProperty('--pin-x', (34 + rnd() * 32).toFixed(0) + '%');
-        item.style.setProperty('--z', String(2 + (pi % 5)));
-
-        // 每张照片浮动节奏不同，像真的钉着轻轻晃
-        item.style.setProperty('--fdur', (5.5 + rnd() * 4).toFixed(1) + 's');
-        item.style.setProperty('--fdelay', (-rnd() * 6).toFixed(1) + 's');
-        item.style.setProperty('--fr', (0.3 + rnd() * 0.5).toFixed(2) + 'deg');
-        item.style.setProperty('--fx', (rnd() * 3 - 1.5).toFixed(1) + 'px');
-        item.style.setProperty('--fy', (-3 - rnd() * 4).toFixed(1) + 'px');
-
-        item.innerHTML =
-          '<figure class="polaroid">' +
-            '<div class="polaroid-photo"><img src="' + DATA.photos[pi].src + '" alt="" loading="lazy"></div>' +
-          '</figure>';
-        item.addEventListener('click', function () { openStory(pi); });
-        wall.appendChild(item);
+      var pos = tryPlace();
+      while (!pos && minDx > wPx * 0.5) {      // 放不下时逐步放松间距
+        minDx *= 0.88; minDy *= 0.88;
+        pos = tryPlace();
       }
+      if (!pos) pos = [20 + rnd() * 60, 20 + rnd() * 50];
+
+      var pin = pinColors[i % pinColors.length];
+      item.style.setProperty('--x', pos[0].toFixed(2) + '%');
+      item.style.setProperty('--y', pos[1].toFixed(2) + '%');
+      item.style.setProperty('--w', ((wPx * (0.9 + rnd() * 0.2)) / W * 100).toFixed(2) + '%');
+      item.style.setProperty('--tilt', (rnd() * 8 - 4).toFixed(1) + 'deg');
+      item.style.setProperty('--ar', ratios[pi % ratios.length]);
+      item.style.setProperty('--pin', pin[0]);
+      item.style.setProperty('--pin-hi', pin[1]);
+      item.style.setProperty('--pin-dark', pin[2]);
+      item.style.setProperty('--pin-x', (32 + rnd() * 36).toFixed(0) + '%');
+      item.style.setProperty('--z', String(3 + Math.floor(rnd() * 9)));
+
+      // 每张照片浮动节奏不同，像真的钉着轻轻晃
+      item.style.setProperty('--fdur', (5.5 + rnd() * 4).toFixed(1) + 's');
+      item.style.setProperty('--fdelay', (-rnd() * 6).toFixed(1) + 's');
+      item.style.setProperty('--fr', (0.3 + rnd() * 0.5).toFixed(2) + 'deg');
+      item.style.setProperty('--fx', (rnd() * 3 - 1.5).toFixed(1) + 'px');
+      item.style.setProperty('--fy', (-3 - rnd() * 4).toFixed(1) + 'px');
+
+      item.innerHTML =
+        '<figure class="polaroid">' +
+          '<div class="polaroid-photo"><img src="' + DATA.photos[pi].src + '" alt="" loading="lazy"></div>' +
+        '</figure>';
+      item.addEventListener('click', function () { openStory(pi); });
+      wall.appendChild(item);
     });
 
     // 进入视口时的浮现动画（带兜底，保证照片一定显示）

@@ -204,33 +204,21 @@
     var together = parseISO(DATA.couple.togetherDate);
     var items = [];
 
-    // 1) 在一起已经多少天
-    var days = Math.floor((Date.now() - together.getTime()) / DAY);
-    items.push({
-      icon: '❤️',
-      title: '我们在一起',
-      date: '始于 ' + together.getFullYear() + ' 年 ' + (together.getMonth() + 1) + ' 月 ' + together.getDate() + ' 日',
-      main: days,
-      unit: '天了',
-      sub: '每一天，都在认真喜欢你',
-      progress: null
-    });
-
-    // 2) 下一个纪念日（10-16）
+    // 1) 下一个纪念日（10-16）
     var mdA = parseMD(DATA.couple.togetherDate.slice(5));
     var anniv = nextOccurrence(mdA.month, mdA.day);
     var annivNum = anniv.getFullYear() - together.getFullYear();
     items.push({
       icon: '🎀',
       title: '纪念日倒计时',
-      date: '每年 ' + mdA.month + ' 月 ' + mdA.day + ' 日',
+      date: '每年 ' + mdA.month + ' 月 ' + mdA.day + ' 日 · 在一起的日子',
       main: daysUntil(anniv),
       unit: '天',
       sub: anniv.getFullYear() + ' 年的这一天，是我们的 ' + annivNum + ' 周年',
       progress: yearProgress(mdA.month, mdA.day)
     });
 
-    // 3) 生日倒计时
+    // 2) 生日倒计时
     DATA.birthdays.forEach(function (b) {
       var md = parseMD(b.solar);
       var d = nextOccurrence(md.month, md.day);
@@ -248,10 +236,12 @@
     box.innerHTML = items.map(function (it) {
       return '<article class="count-card">' +
         '<div class="count-icon">' + it.icon + '</div>' +
-        '<h3 class="count-title">' + it.title + '</h3>' +
-        '<p class="count-date">' + it.date + '</p>' +
+        '<div class="count-info">' +
+          '<h3 class="count-title">' + it.title + '</h3>' +
+          '<p class="count-date">' + it.date + '</p>' +
+          '<p class="count-sub">' + it.sub + '</p>' +
+        '</div>' +
         '<div class="count-main"><b>' + it.main + '</b><i>' + it.unit + '</i></div>' +
-        '<p class="count-sub">' + it.sub + '</p>' +
         (it.progress !== null && it.progress !== undefined
           ? '<div class="count-progress"><span style="width:' + it.progress + '%"></span></div>'
           : '') +
@@ -337,38 +327,6 @@
         '</div>';
     }
     grid.innerHTML = html;
-
-    // 点击带标记的日子，滚动到对应说明
-    Array.prototype.forEach.call(grid.querySelectorAll('.cal-day.marked'), function (el) {
-      el.addEventListener('click', function () {
-        var notes = $('#notesList');
-        if (notes) notes.classList.add('flash');
-        setTimeout(function () { if (notes) notes.classList.remove('flash'); }, 900);
-      });
-    });
-  }
-
-  function renderNotes() {
-    var list = $('#notesList');
-    if (!list) return;
-    var specials = specialDays();
-    var rows = specials.map(function (s) {
-      var target = nextOccurrence(s.month, s.day);
-      var left = daysUntil(target);
-      return {
-        s: s,
-        sortKey: target.getTime(),
-        when: left === 0 ? '就是今天 ❤' : '还有 ' + left + ' 天'
-      };
-    }).sort(function (a, b) { return a.sortKey - b.sortKey; });
-
-    list.innerHTML = rows.map(function (r) {
-      return '<li>' +
-        '<div class="note-date"><b>' + pad(r.s.month) + '.' + pad(r.s.day) + '</b><i>每年</i></div>' +
-        '<div class="note-body"><h4>' + r.s.title + '</h4>' +
-        '<p>' + r.when + ' · ' + r.s.desc + '</p></div>' +
-        '</li>';
-    }).join('');
   }
 
   function initCalendar() {
@@ -385,11 +343,9 @@
       renderCalendar();
     });
     renderCalendar();
-    renderNotes();
-    // 每天零点后自动刷新
+    // 定时刷新倒计时与日历
     setInterval(function () {
       renderCalendar();
-      renderNotes();
       buildCountdowns();
     }, 60000);
   }
@@ -422,17 +378,6 @@
     setInterval(function () { show((idx + 1) % DATA.letters.length); }, 6500);
   }
 
-  /* ---------------- 导航滚动状态 ---------------- */
-  function initHeader() {
-    var header = $('.site-header');
-    if (!header) return;
-    var onScroll = function () {
-      header.classList.toggle('scrolled', window.scrollY > 40);
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-  }
-
   /* ---------------- 启动 ---------------- */
   document.addEventListener('DOMContentLoaded', function () {
     initPetals();
@@ -442,6 +387,5 @@
     buildCountdowns();
     initCalendar();
     initLetters();
-    initHeader();
   });
 })();

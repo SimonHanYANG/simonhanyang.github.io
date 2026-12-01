@@ -6,6 +6,8 @@
    · ALBUM_QUOTES：漂浮在 3D 空间里的情话卡片
    · 照片散布在一个 3D 空间里，滚动 / 拖动 / 滑动就能像飞行
      一样慢慢深入，靠近每一张照片；点照片看背后的故事
+   · 底部是年份时间导航栏：每一年都是独立的一本相册，
+     年份根据照片的 date 自动出现（写新的年份就会多一本）
    ============================================================ */
 window.ALBUM_EXTRA = [
   { src: 'photos/photo-21.jpg', title: '晚风', date: '2026 · 秋', caption: '风把你的头发吹乱了，我假装顺手帮你别好' },
@@ -48,26 +50,53 @@ window.ALBUM_QUOTES = [
   var world = $('#spaceWorld');
   if (!scene || !world) return;
 
-  /* ---------------- 数据 ---------------- */
+  /* ---------------- 数据：按年份分册 ---------------- */
   var basePhotos = (window.SITE_DATA && window.SITE_DATA.photos) || [];
   var photos = basePhotos.concat(window.ALBUM_EXTRA || []);
   var quotes = window.ALBUM_QUOTES || [];
-  var N = photos.length;
+
+  function yearOf(p) {
+    var m = /(\d{4})/.exec(p.date || '');
+    return m ? parseInt(m[1], 10) : 0; // 0 = 没写年份（「以后的每一天」）
+  }
+
+  var views = [{ key: 'all', label: '全部', list: photos.slice() }];
+
+  var years = [];
+  photos.forEach(function (p) {
+    var y = yearOf(p);
+    if (y > 0 && years.indexOf(y) < 0) years.push(y);
+  });
+  years.sort();
+  years.forEach(function (y) {
+    views.push({
+      key: 'y' + y,
+      label: String(y),
+      list: photos.filter(function (p) { return yearOf(p) === y; })
+    });
+  });
+  var future = photos.filter(function (p) { return yearOf(p) === 0; });
+  if (future.length) views.push({ key: 'future', label: '以后', list: future });
 
   /* ---------------- 空间布局参数 ---------------- */
   var P = 1200;          // 视角（与 css perspective 一致）
-  var DEPTH = 15800;     // 空间总深度（慢慢飞进去）
-  var END_Z = DEPTH + 620;
+  var DEPTH = 15800;     // 空间总深度（按照片数量缩放）
+  var MAX = DEPTH;
 
-  // 固定种子的伪随机，保证每次打开布局一致
+  // 固定种子的伪随机，保证每次打开布局一致（每本相册种子不同）
   var seed = 20261016;
   function rnd() {
     seed = (seed * 1664525 + 1013904223) % 4294967296;
     return seed / 4294967296;
   }
+  function reseed(key) {
+    seed = 20261016;
+    for (var i = 0; i < key.length; i++) seed = (seed + key.charCodeAt(i) * (i + 7)) % 4294967296;
+  }
 
   /* ---------------- 生成漂浮的照片 / 卡片 ---------------- */
   var items = []; // { el, z, photo, fade }
+  var curList = photos; // 当前这本相册的照片
 
   function makeItem(cls, z, xsf, ysf, w, tilt, inner) {
     var el = document.createElement('div');
@@ -93,65 +122,83 @@ window.ALBUM_QUOTES = [
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
-  // 主照片：沿深度均匀撒开，屏幕坐标用极坐标偏心分布（中间留出飞行通道）
-  for (var i = 0; i < N; i++) {
-    var z = 620 + (i + 0.5) / N * (DEPTH - 1650) + (rnd() - 0.5) * 320;
-    var ang = rnd() * Math.PI * 2;
-    var rad = 0.12 + rnd() * 0.82;
-    var w = 168 + rnd() * 150;
-    var it = makeItem('space-main', z,
-      Math.cos(ang) * rad, Math.sin(ang) * rad * 0.86,
-      w, (rnd() - 0.5) * 11, photoInner(photos[i]));
-    it.photo = i;
-  }
+  /* ---------------- 建一本相册（一个 3D 空间） ---------------- */
+  function buildSpace(view) {
+    world.innerHTML = '';
+    items = [];
+    curList = view.list;
+    reseed(view.key);
 
-  // 回声照片：每张照片在更深处再出现两次（更小、更歪），
-  // 并一直延伸到航线尽头之后，作为环绕四周的背景照片墙
-  for (var r = 0; r < 2; r++) {
-    for (var j = 0; j < N; j++) {
-      var z2 = 900 + (j + 0.5) / N * (DEPTH + 2900) + (rnd() - 0.5) * 1100 + 380 + r * 240;
-      if (z2 > DEPTH + 3900) z2 = DEPTH + 3900 - rnd() * 500;
-      if (z2 < 700) z2 = 700 + rnd() * 300;
-      var ang2 = rnd() * Math.PI * 2;
-      var rad2 = 0.1 + rnd() * 0.88;
-      var it2 = makeItem('space-echo', z2,
-        Math.cos(ang2) * rad2, Math.sin(ang2) * rad2 * 0.9,
-        96 + rnd() * 92, (rnd() - 0.5) * 16, photoInner(photos[j]));
-      it2.photo = j;
+    var N = curList.length;
+    DEPTH = Math.min(15800, Math.max(6200, N * 460)); // 照片少 → 隧道短一点
+    MAX = DEPTH;
+
+    // 主照片：沿深度均匀撒开，屏幕坐标用极坐标偏心分布（中间留出飞行通道）
+    for (var i = 0; i < N; i++) {
+      var z = 620 + (i + 0.5) / N * (DEPTH - 1650) + (rnd() - 0.5) * 320;
+      var ang = rnd() * Math.PI * 2;
+      var rad = 0.12 + rnd() * 0.82;
+      var w = 168 + rnd() * 150;
+      var it = makeItem('space-main', z,
+        Math.cos(ang) * rad, Math.sin(ang) * rad * 0.86,
+        w, (rnd() - 0.5) * 11, photoInner(curList[i]));
+      it.photo = i;
     }
-  }
 
-  // 尘埃照片：更小的缩略图撒满整个空间，飞进去时四面八方都是照片
-  for (var d = 0; d < 2 * N; d++) {
-    var z3 = 750 + (d + 0.5) / (2 * N) * (DEPTH + 2700) + (rnd() - 0.5) * 700;
-    if (z3 > DEPTH + 3800) z3 = DEPTH + 3800 - rnd() * 400;
-    if (z3 < 650) z3 = 650 + rnd() * 250;
-    var ang3 = rnd() * Math.PI * 2;
-    var rad3 = 0.08 + rnd() * 0.95;
-    var it3 = makeItem('space-dust', z3,
-      Math.cos(ang3) * rad3, Math.sin(ang3) * rad3 * 0.92,
-      52 + rnd() * 62, (rnd() - 0.5) * 20,
-      '<figure class="space-photo space-thumb">' +
-      '<img src="' + esc(photos[d % N].src) + '" alt="" loading="lazy" draggable="false"></figure>');
-    it3.photo = d % N;
-  }
+    // 回声照片：每张照片在更深处再出现两次（更小、更歪），
+    // 并一直延伸到航线尽头之后，作为环绕四周的背景照片墙
+    for (var r = 0; r < 2; r++) {
+      for (var j = 0; j < N; j++) {
+        var z2 = 900 + (j + 0.5) / N * (DEPTH + 2900) + (rnd() - 0.5) * 1100 + 380 + r * 240;
+        if (z2 > DEPTH + 3900) z2 = DEPTH + 3900 - rnd() * 500;
+        if (z2 < 700) z2 = 700 + rnd() * 300;
+        var ang2 = rnd() * Math.PI * 2;
+        var rad2 = 0.1 + rnd() * 0.88;
+        var it2 = makeItem('space-echo', z2,
+          Math.cos(ang2) * rad2, Math.sin(ang2) * rad2 * 0.9,
+          96 + rnd() * 92, (rnd() - 0.5) * 16, photoInner(curList[j]));
+        it2.photo = j;
+      }
+    }
 
-  // 情话卡片：深色小牌子，散在飞行途中
-  for (var q = 0; q < quotes.length; q++) {
-    var qz = 2100 + (q + 0.5) / quotes.length * (DEPTH - 3400);
-    var qa = rnd() * Math.PI * 2;
-    var qr = 0.16 + rnd() * 0.42;
-    makeItem('space-quote', qz,
-      Math.cos(qa) * qr, Math.sin(qa) * qr * 0.8,
-      268 + rnd() * 70, (rnd() - 0.5) * 7,
-      '<div class="quote-plate"><p>' + esc(quotes[q].text) + '</p><span>' + esc(quotes[q].sign) + '</span></div>');
-  }
+    // 尘埃照片：更小的缩略图撒满整个空间，飞进去时四面八方都是照片
+    for (var d = 0; d < 2 * N; d++) {
+      var z3 = 750 + (d + 0.5) / (2 * N) * (DEPTH + 2700) + (rnd() - 0.5) * 700;
+      if (z3 > DEPTH + 3800) z3 = DEPTH + 3800 - rnd() * 400;
+      if (z3 < 650) z3 = 650 + rnd() * 250;
+      var ang3 = rnd() * Math.PI * 2;
+      var rad3 = 0.08 + rnd() * 0.95;
+      var it3 = makeItem('space-dust', z3,
+        Math.cos(ang3) * rad3, Math.sin(ang3) * rad3 * 0.92,
+        52 + rnd() * 62, (rnd() - 0.5) * 20,
+        '<figure class="space-photo space-thumb">' +
+        '<img src="' + esc(curList[d % N].src) + '" alt="" loading="lazy" draggable="false"></figure>');
+      it3.photo = d % N;
+    }
 
-  // 尽头：未完待续
-  var endItem = makeItem('space-end', END_Z, 0, 0, 460, -1.2,
-    '<div class="end-card"><i class="end-leaf"></i><h2>未完待续</h2>' +
-    '<p>我们的故事，还在继续。</p>' +
-    '<a class="end-link" href="index.html">← 回到照片墙</a></div>');
+    // 情话卡片：深色小牌子，散在飞行途中
+    for (var q = 0; q < quotes.length; q++) {
+      var qz = 2100 + (q + 0.5) / quotes.length * (DEPTH - 3400);
+      var qa = rnd() * Math.PI * 2;
+      var qr = 0.16 + rnd() * 0.42;
+      makeItem('space-quote', qz,
+        Math.cos(qa) * qr, Math.sin(qa) * qr * 0.8,
+        268 + rnd() * 70, (rnd() - 0.5) * 7,
+        '<div class="quote-plate"><p>' + esc(quotes[q].text) + '</p><span>' + esc(quotes[q].sign) + '</span></div>');
+    }
+
+    // 尽头：未完待续
+    var endText = (view.key === 'all' || view.key === 'future')
+      ? '我们的故事，还在继续。'
+      : view.label + ' 年的故事，还在继续。';
+    makeItem('space-end', DEPTH + 620, 0, 0, 460, -1.2,
+      '<div class="end-card"><i class="end-leaf"></i><h2>未完待续</h2>' +
+      '<p>' + esc(endText) + '</p>' +
+      '<a class="end-link" href="index.html">← 回到照片墙</a></div>');
+
+    var totalEl = $('#photoTotal');
+    if (totalEl) totalEl.textContent = String(N);
+  }
 
   /* ---------------- 位置计算（响应式） ----------------
      照片撒在一条"时光隧道"里：远处的照片聚向中央成小照片云，
@@ -172,7 +219,6 @@ window.ALBUM_QUOTES = [
 
   /* ---------------- 飞行相机 ---------------- */
   var cur = 0, target = 0;
-  var MAX = DEPTH;
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
@@ -182,7 +228,7 @@ window.ALBUM_QUOTES = [
     if (Math.abs(target - cur) < 0.4) cur = target;
 
     // 轻微的蛇形航线，飞行感更强
-    var prog = cur / DEPTH;
+    var prog = MAX > 0 ? cur / MAX : 0;
     var camX = Math.sin(prog * Math.PI * 2.2) * 150;
     var camY = Math.cos(prog * Math.PI * 1.7) * 95;
     world.style.transform = 'translate3d(' + (-camX).toFixed(1) + 'px,' + (-camY).toFixed(1) + 'px,' + cur.toFixed(1) + 'px)';
@@ -230,6 +276,42 @@ window.ALBUM_QUOTES = [
     hideHint();
   }
   function moveBy(d) { moveTo(target + d); }
+
+  /* ---------------- 年份时间导航栏 ---------------- */
+  var activeKey = 'all';
+
+  function initYearNav() {
+    var nav = $('#yearNav');
+    if (!nav) return;
+    views.forEach(function (v) {
+      var b = document.createElement('button');
+      b.className = 'year-btn' + (v.key === activeKey ? ' active' : '');
+      b.dataset.view = v.key;
+      b.innerHTML = '<i class="year-dot"></i><span>' + esc(v.label) + '</span>';
+      b.addEventListener('click', function () { switchView(v.key); });
+      nav.appendChild(b);
+    });
+  }
+
+  function switchView(key) {
+    if (key === activeKey) return;
+    var view = null;
+    views.forEach(function (v) { if (v.key === key) view = v; });
+    if (!view) return;
+
+    activeKey = key;
+    closeDetail();
+
+    var btns = document.querySelectorAll('#yearNav .year-btn');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle('active', btns[i].dataset.view === key);
+    }
+
+    world.style.opacity = '0';
+    buildSpace(view);
+    moveTo(0, true);
+    requestAnimationFrame(function () { world.style.opacity = '1'; });
+  }
 
   /* ---------------- 交互：滚轮 / 拖拽 / 滑动 / 按钮 / 键盘 ---------------- */
   function hideHint() {
@@ -317,9 +399,9 @@ window.ALBUM_QUOTES = [
   var detailIdx = -1;
 
   function openDetail(idx) {
-    if (!detail || idx < 0 || idx >= photos.length) return;
+    if (!detail || idx < 0 || idx >= curList.length) return;
     detailIdx = idx;
-    var p = photos[idx];
+    var p = curList[idx];
     $('#detailImg').src = p.src;
     $('#detailImg').alt = p.title;
     $('#detailDate').textContent = p.date;
@@ -335,7 +417,7 @@ window.ALBUM_QUOTES = [
   }
   function stepDetail(d) {
     if (detailIdx < 0) return;
-    openDetail((detailIdx + d + photos.length) % photos.length);
+    openDetail((detailIdx + d + curList.length) % curList.length);
   }
 
   world.addEventListener('click', function (e) {
@@ -387,9 +469,8 @@ window.ALBUM_QUOTES = [
     resizeTimer = setTimeout(function () { placeAll(); kick(); }, 120);
   });
 
-  var totalEl = $('#photoTotal');
-  if (totalEl) totalEl.textContent = String(N);
-
+  buildSpace(views[0]);
+  initYearNav();
   placeAll();
   kick();
 })();

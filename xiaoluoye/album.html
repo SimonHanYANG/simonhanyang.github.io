@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>纪念相册 · 杨涵 ♥ 刘思雯 | 小落叶</title>
+  <meta name="description" content="小落叶 · 纪念相册 —— 杨涵与刘思雯的电子照片册，一页一页，翻过我们的每一天。">
+  <link rel="icon" href="photos/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/album.css">
+</head>
+<body class="album-page">
+
+  <!-- 飘落的落叶 -->
+  <div class="petals" id="petals" aria-hidden="true"></div>
+
+  <div class="album-wrap">
+    <header class="album-top">
+      <a class="album-back" href="index.html">← 回到照片墙</a>
+      <div class="album-heading">
+        <p class="album-names">杨涵 <span class="heart">❤</span> 刘思雯</p>
+        <h1 class="album-title">纪念相册</h1>
+      </div>
+      <span class="album-top-right">小落叶</span>
+    </header>
+
+    <main class="book-stage">
+      <div class="album-book" id="albumBook">
+        <!-- 相册叶子由 js/album.js 生成 -->
+      </div>
+    </main>
+
+    <nav class="album-nav">
+      <button class="nav-btn" id="prevPage">‹ 上一页</button>
+      <p class="page-indicator"><b id="pageNum">封面</b> <span>/ 共 <span id="pageTotal">--</span> 页</span></p>
+      <button class="nav-btn" id="nextPage">下一页 ›</button>
+    </nav>
+    <p class="album-hint" id="albumHint">点击书页左右两侧 · 或用 ← / → 键翻页</p>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/album.js"></script>
+</body>
+</html>

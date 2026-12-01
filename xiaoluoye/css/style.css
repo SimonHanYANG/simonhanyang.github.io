@@ -472,6 +472,48 @@ body {
   font-size: 12px;
 }
 
+/* ---------------- 相册入口（钉在墙上，点进 album.html） ---------------- */
+.album-note {
+  left: 2.6%;
+  bottom: 52px;
+  z-index: 26;
+  display: block;
+  width: 218px;
+  text-align: center;
+  text-decoration: none;
+  color: inherit;
+  transform: rotate(-1.1deg);
+  transition: transform .35s ease, box-shadow .35s ease;
+}
+.album-note:hover {
+  transform: rotate(0deg) translateY(-3px);
+  box-shadow:
+    0 22px 34px -14px rgba(52, 36, 24, .46),
+    0 3px 8px rgba(52, 36, 24, .2);
+}
+.album-note:active { transform: rotate(0deg) translateY(0) scale(.97); }
+.album-note-kicker {
+  display: block;
+  font-family: var(--sans);
+  font-size: 9px; letter-spacing: 5px;
+  color: var(--accent);
+}
+.album-note-title {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--serif);
+  font-size: 15px; font-weight: 600;
+  letter-spacing: 3px;
+  color: var(--ink);
+}
+.album-note-sub {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--sans);
+  font-size: 9.5px; letter-spacing: 2px;
+  color: var(--ink-3);
+}
+
 /* ---------------- 墙底滚动的寄语 ---------------- */
 .marquee {
   position: absolute;

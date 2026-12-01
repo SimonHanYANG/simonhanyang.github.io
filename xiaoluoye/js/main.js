@@ -80,23 +80,56 @@
     setInterval(tick, 1000);
   }
 
-  /* ---------------- 照片墙 ---------------- */
+  /* ---------------- 照片墙（毛毡板散点钉排） ---------------- */
   function initWall() {
     var wall = $('#photoWall');
     if (!wall || !DATA.photos) return;
-    var tilts = [-2.1, 1.5, -1.2, 1.9, -1.7, 1.2, -2.4, 1.7];
+    var count = DATA.photos.length;
+    var cols = Math.max(2, Math.round(Math.sqrt(count * 1.5)));
+    var rows = Math.ceil(count / cols);
+
+    // 固定种子的伪随机：每次打开布局一致
+    var seed = 20261016;
+    function rnd() {
+      seed = (seed * 1664525 + 1013904223) % 4294967296;
+      return seed / 4294967296;
+    }
+    var pinColors = [
+      ['#9c8467', '#f0e9dd', '#6a5339'],   // 木色
+      ['#8c8a86', '#f2f0ec', '#5c5a56'],   // 灰
+      ['#b08d57', '#f5e6c8', '#7a5c33'],   // 黄铜
+      ['#a5727a', '#f4dfe1', '#6e444c']    // 藕粉
+    ];
+    var ratios = ['4 / 5', '1 / 1', '5 / 4', '4 / 5', '3 / 4'];
 
     DATA.photos.forEach(function (photo, i) {
       var item = document.createElement('article');
       item.className = 'photo-item';
       item.setAttribute('data-index', i);
-      item.style.setProperty('--tilt', (tilts[i % tilts.length]) + 'deg');
+
+      var col = i % cols, row = Math.floor(i / cols);
+      var w = 15 + rnd() * 6;                       // 照片宽 15%~21%
+      var x = ((col + 0.5) / cols) * 100 + (rnd() * 9 - 4.5);
+      var y = ((row + 0.5) / rows) * 100 + (rnd() * 8 - 4);
+      x = Math.min(100 - w / 2 - 1, Math.max(w / 2 + 1, x));
+      y = Math.min(96, Math.max(4, y));
+
+      var pin = pinColors[i % pinColors.length];
+      item.style.setProperty('--x', x.toFixed(2) + '%');
+      item.style.setProperty('--y', y.toFixed(2) + '%');
+      item.style.setProperty('--w', w.toFixed(2) + '%');
+      item.style.setProperty('--tilt', (rnd() * 9 - 4.5).toFixed(1) + 'deg');
+      item.style.setProperty('--ar', ratios[i % ratios.length]);
+      item.style.setProperty('--pin', pin[0]);
+      item.style.setProperty('--pin-hi', pin[1]);
+      item.style.setProperty('--pin-dark', pin[2]);
+      item.style.setProperty('--pin-x', (32 + rnd() * 36).toFixed(0) + '%');
+      item.style.setProperty('--z', String(2 + (i % 5)));
+
       item.innerHTML =
         '<figure class="polaroid">' +
           '<div class="polaroid-photo"><img src="' + photo.src + '" alt="' + photo.title + '" loading="lazy"></div>' +
-          '<figcaption class="polaroid-caption">' + photo.caption +
-            '<small>' + (photo.date || '') + '</small>' +
-          '</figcaption>' +
+          '<figcaption class="polaroid-caption">' + (photo.caption || photo.title || '') + '</figcaption>' +
         '</figure>';
       item.addEventListener('click', function () { openStory(i); });
       wall.appendChild(item);
@@ -108,7 +141,7 @@
         entries.forEach(function (e) {
           if (e.isIntersecting) {
             var el = e.target;
-            setTimeout(function () { el.classList.add('in-view'); }, (Array.prototype.indexOf.call(wall.children, el) % 3) * 110);
+            setTimeout(function () { el.classList.add('in-view'); }, (Array.prototype.indexOf.call(wall.children, el) % 4) * 90);
             io.unobserve(el);
           }
         });
@@ -168,14 +201,15 @@
     var box = document.querySelector('.story-hearts');
     if (!box) return;
     box.innerHTML = '';
-    var symbols = ['❤', '❀', '❤', '✿', '❤'];
-    for (var i = 0; i < 10; i++) {
+    for (var i = 0; i < 9; i++) {
       var h = document.createElement('i');
-      h.textContent = symbols[i % symbols.length];
+      h.className = 'story-leaf';
       h.style.left = (Math.random() * 100) + '%';
-      h.style.animationDuration = (7 + Math.random() * 7).toFixed(1) + 's';
+      h.style.animationDuration = (8 + Math.random() * 7).toFixed(1) + 's';
       h.style.animationDelay = (Math.random() * 4).toFixed(1) + 's';
-      h.style.fontSize = (11 + Math.random() * 12).toFixed(0) + 'px';
+      var s = (8 + Math.random() * 7).toFixed(0);
+      h.style.width = s + 'px';
+      h.style.height = s + 'px';
       box.appendChild(h);
     }
   }
@@ -209,7 +243,7 @@
     var anniv = nextOccurrence(mdA.month, mdA.day);
     var annivNum = anniv.getFullYear() - together.getFullYear();
     items.push({
-      icon: '🎀',
+      chip: '纪念',
       title: '纪念日倒计时',
       date: '每年 ' + mdA.month + ' 月 ' + mdA.day + ' 日 · 在一起的日子',
       main: daysUntil(anniv),
@@ -223,7 +257,7 @@
       var md = parseMD(b.solar);
       var d = nextOccurrence(md.month, md.day);
       items.push({
-        icon: b.who === '她' ? '🎂' : '🌟',
+        chip: '生日',
         title: b.name + '的生日',
         date: b.lunarLabel + ' · ' + b.solarLabel,
         main: daysUntil(d),
@@ -235,7 +269,7 @@
 
     box.innerHTML = items.map(function (it) {
       return '<article class="count-card">' +
-        '<div class="count-icon">' + it.icon + '</div>' +
+        '<div class="count-chip">' + it.chip + '</div>' +
         '<div class="count-info">' +
           '<h3 class="count-title">' + it.title + '</h3>' +
           '<p class="count-date">' + it.date + '</p>' +

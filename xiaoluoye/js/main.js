@@ -132,22 +132,32 @@
     }
     var W_MIN = 118, W_MAX = 205;
 
-    var show = DATA.photos.map(function (_, i) { return i; });
-    if (show.length > capacityFor(W_MIN)) {
-      // 三级：照片太多，每次打开随机抽一组轮换
-      var cap = capacityFor(W_MIN);
-      for (var s = show.length - 1; s > 0; s--) {
-        var q = Math.floor(Math.random() * (s + 1));
-        var tmp = show[s]; show[s] = show[q]; show[q] = tmp;
-      }
-      show = show.slice(0, cap).sort(function (a, b) { return a - b; });
-    }
-    var M = show.length;
+    var N = DATA.photos.length;
+    var cap = capacityFor(W_MIN);
+    var M = Math.min(N, cap);            // 墙上同时展示的张数
 
     // 二级：数量越多照片越小（保证只被遮住小角）
     var wPx = Math.sqrt((W * usableH * 0.62) / (M * 0.96));
     wPx = Math.min(W_MAX, Math.max(W_MIN, wPx));
     var hPx = wPx * 1.28 + 14;
+
+    // 展示顺序：固定洗牌（每次打开都是同一组）；点按钮才换下一组
+    var order = DATA.photos.map(function (_, i) { return i; });
+    var oSeed = 987654321;
+    function ornd() {
+      oSeed = (oSeed * 1664525 + 1013904223) % 4294967296;
+      return oSeed / 4294967296;
+    }
+    for (var s = order.length - 1; s > 0; s--) {
+      var q = Math.floor(ornd() * (s + 1));
+      var tmp = order[s]; order[s] = order[q]; order[q] = tmp;
+    }
+    var cursor = 0;
+    function currentSet() {
+      var set = [];
+      for (var i = 0; i < M; i++) set.push(order[(cursor + i) % N]);
+      return set;
+    }
 
     var halfWPct = (wPx / 2 / W) * 100 + 1.5;
     var halfHPct = (hPx / 2 / H) * 100 + 1.5;
@@ -193,59 +203,78 @@
     ];
     var ratios = ['4 / 5', '1 / 1', '5 / 4', '4 / 5', '3 / 4'];
 
-    show.forEach(function (pi, i) {
-      var item = document.createElement('article');
-      item.className = 'photo-item';
-      item.setAttribute('data-index', pi);
+    /** 把一组照片钉上墙 */
+    function layoutWall(indices) {
+      wall.innerHTML = '';
+      placed = [];
+      minDx = wPx * 0.8; minDy = hPx * 0.74;
 
-      var pos = tryPlace();
-      while (!pos && minDx > wPx * 0.5) {      // 放不下时逐步放松间距
-        minDx *= 0.88; minDy *= 0.88;
-        pos = tryPlace();
+      indices.forEach(function (pi, i) {
+        var item = document.createElement('article');
+        item.className = 'photo-item';
+        item.setAttribute('data-index', pi);
+
+        var pos = tryPlace();
+        while (!pos && minDx > wPx * 0.5) {      // 放不下时逐步放松间距
+          minDx *= 0.88; minDy *= 0.88;
+          pos = tryPlace();
+        }
+        if (!pos) pos = [20 + rnd() * 60, 20 + rnd() * 50];
+
+        var pin = pinColors[i % pinColors.length];
+        item.style.setProperty('--x', pos[0].toFixed(2) + '%');
+        item.style.setProperty('--y', pos[1].toFixed(2) + '%');
+        item.style.setProperty('--w', ((wPx * (0.9 + rnd() * 0.2)) / W * 100).toFixed(2) + '%');
+        item.style.setProperty('--tilt', (rnd() * 8 - 4).toFixed(1) + 'deg');
+        item.style.setProperty('--ar', ratios[pi % ratios.length]);
+        item.style.setProperty('--pin', pin[0]);
+        item.style.setProperty('--pin-hi', pin[1]);
+        item.style.setProperty('--pin-dark', pin[2]);
+        item.style.setProperty('--pin-x', (32 + rnd() * 36).toFixed(0) + '%');
+        item.style.setProperty('--z', String(3 + Math.floor(rnd() * 9)));
+
+        // 每张照片浮动节奏不同，像真的钉着轻轻晃
+        item.style.setProperty('--fdur', (5.5 + rnd() * 4).toFixed(1) + 's');
+        item.style.setProperty('--fdelay', (-rnd() * 6).toFixed(1) + 's');
+        item.style.setProperty('--fr', (0.3 + rnd() * 0.5).toFixed(2) + 'deg');
+        item.style.setProperty('--fx', (rnd() * 3 - 1.5).toFixed(1) + 'px');
+        item.style.setProperty('--fy', (-3 - rnd() * 4).toFixed(1) + 'px');
+
+        item.innerHTML =
+          '<figure class="polaroid">' +
+            '<div class="polaroid-photo"><img src="' + DATA.photos[pi].src + '" alt="" loading="lazy"></div>' +
+          '</figure>';
+        item.addEventListener('click', function () { openStory(pi); });
+        wall.appendChild(item);
+      });
+
+      // 进入视口时的浮现动画（带兜底，保证照片一定显示）
+      var all = Array.prototype.slice.call(wall.children);
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            if (e.isIntersecting) {
+              setTimeout(function () { e.target.classList.add('in-view'); }, (all.indexOf(e.target) % 4) * 90);
+              io.unobserve(e.target);
+            }
+          });
+        }, { threshold: 0.05 });
+        all.forEach(function (el) { io.observe(el); });
       }
-      if (!pos) pos = [20 + rnd() * 60, 20 + rnd() * 50];
-
-      var pin = pinColors[i % pinColors.length];
-      item.style.setProperty('--x', pos[0].toFixed(2) + '%');
-      item.style.setProperty('--y', pos[1].toFixed(2) + '%');
-      item.style.setProperty('--w', ((wPx * (0.9 + rnd() * 0.2)) / W * 100).toFixed(2) + '%');
-      item.style.setProperty('--tilt', (rnd() * 8 - 4).toFixed(1) + 'deg');
-      item.style.setProperty('--ar', ratios[pi % ratios.length]);
-      item.style.setProperty('--pin', pin[0]);
-      item.style.setProperty('--pin-hi', pin[1]);
-      item.style.setProperty('--pin-dark', pin[2]);
-      item.style.setProperty('--pin-x', (32 + rnd() * 36).toFixed(0) + '%');
-      item.style.setProperty('--z', String(3 + Math.floor(rnd() * 9)));
-
-      // 每张照片浮动节奏不同，像真的钉着轻轻晃
-      item.style.setProperty('--fdur', (5.5 + rnd() * 4).toFixed(1) + 's');
-      item.style.setProperty('--fdelay', (-rnd() * 6).toFixed(1) + 's');
-      item.style.setProperty('--fr', (0.3 + rnd() * 0.5).toFixed(2) + 'deg');
-      item.style.setProperty('--fx', (rnd() * 3 - 1.5).toFixed(1) + 'px');
-      item.style.setProperty('--fy', (-3 - rnd() * 4).toFixed(1) + 'px');
-
-      item.innerHTML =
-        '<figure class="polaroid">' +
-          '<div class="polaroid-photo"><img src="' + DATA.photos[pi].src + '" alt="" loading="lazy"></div>' +
-        '</figure>';
-      item.addEventListener('click', function () { openStory(pi); });
-      wall.appendChild(item);
-    });
-
-    // 进入视口时的浮现动画（带兜底，保证照片一定显示）
-    var all = Array.prototype.slice.call(wall.children);
-    if ('IntersectionObserver' in window) {
-      var io = new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) {
-          if (e.isIntersecting) {
-            setTimeout(function () { e.target.classList.add('in-view'); }, (all.indexOf(e.target) % 4) * 90);
-            io.unobserve(e.target);
-          }
-        });
-      }, { threshold: 0.05 });
-      all.forEach(function (el) { io.observe(el); });
+      setTimeout(function () { all.forEach(function (el) { el.classList.add('in-view'); }); }, 1000);
     }
-    setTimeout(function () { all.forEach(function (el) { el.classList.add('in-view'); }); }, 1000);
+
+    // 「换一组照片」：照片超出容量时才出现，点击换下一组（轮完一圈才重复）
+    var refreshBtn = $('#refreshPhotos');
+    if (refreshBtn) {
+      if (N > M) refreshBtn.hidden = false;
+      refreshBtn.addEventListener('click', function () {
+        cursor = (cursor + M) % N;
+        layoutWall(currentSet());
+      });
+    }
+
+    layoutWall(currentSet());
   }
 
   /* ---------------- 照片故事弹窗 ---------------- */

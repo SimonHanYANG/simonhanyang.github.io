@@ -92,17 +92,37 @@ body {
 }
 .heart { color: var(--accent); font-style: normal; }
 
-/* ---------------- 毛毡墙 ---------------- */
+/* ---------------- 毛毡墙（3D 立体框） ---------------- */
 .board-frame {
   position: relative;
   flex: 1;
   min-height: 0;
-  border-radius: 2px;
-  background: linear-gradient(135deg, var(--frame-1) 0%, var(--frame-2) 45%, var(--frame-1) 78%, var(--frame-2) 100%);
+  border-radius: 3px;
+  background:
+    linear-gradient(135deg, #3c362f 0%, #221e1a 26%, #2e2822 52%, #16120e 80%, #2b2620 100%);
   box-shadow:
-    0 30px 60px -30px rgba(72, 52, 38, .45),
-    0 8px 18px rgba(72, 52, 38, .18),
-    inset 0 1px 1px rgba(255, 255, 255, .1);
+    /* 框的内倒角：上缘受光、下缘背光 */
+    inset 0 2px 3px rgba(255, 255, 255, .18),
+    inset 0 -3px 7px rgba(0, 0, 0, .6),
+    inset 3px 0 5px rgba(255, 255, 255, .05),
+    inset -3px 0 6px rgba(0, 0, 0, .35),
+    /* 挂在墙上的立体投影：高光边 + 接触影 + 大扩散 */
+    0 1px 0 rgba(255, 255, 255, .22),
+    0 16px 30px -10px rgba(64, 45, 32, .38),
+    0 10px 22px rgba(64, 45, 32, .22),
+    0 56px 90px -38px rgba(64, 45, 32, .52);
+}
+/* 框斜面高光（左上受光、右下背光），只覆盖 8px 边框 */
+.board-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  pointer-events: none;
+  background: linear-gradient(122deg,
+    rgba(255, 255, 255, .26) 0%, rgba(255, 255, 255, .05) 10%,
+    rgba(255, 255, 255, 0) 30%, rgba(0, 0, 0, 0) 62%,
+    rgba(0, 0, 0, .26) 100%);
 }
 
 /* 修复高度链：绝对定位铺满，不依赖 height:100% */
@@ -113,15 +133,18 @@ body {
   overflow: hidden;
   background-color: var(--felt-2);
   background-image:
-    radial-gradient(rgba(255, 255, 255, .24) 0.7px, transparent 1.1px),
-    radial-gradient(rgba(104, 82, 60, .16) 0.7px, transparent 1.1px),
+    radial-gradient(rgba(255, 255, 255, .16) 0.55px, transparent 1px),
+    radial-gradient(rgba(104, 82, 60, .12) 0.55px, transparent 1px),
     linear-gradient(160deg, var(--felt-1) 0%, var(--felt-2) 52%, var(--felt-3) 100%);
-  background-size: 5px 5px, 7px 7px, 100% 100%;
-  background-position: 0 0, 2px 3px, 0 0;
-  box-shadow: inset 0 0 46px rgba(92, 70, 48, .2), inset 0 2px 5px rgba(92, 70, 48, .16);
+  background-size: 3px 3px, 4px 4px, 100% 100%;
+  background-position: 0 0, 1.5px 2px, 0 0;
+  box-shadow:
+    inset 0 3px 9px rgba(56, 42, 28, .5),
+    inset 0 -2px 7px rgba(56, 42, 28, .32),
+    inset 0 0 42px rgba(92, 70, 48, .18);
 }
 
-/* ---------------- 散点钉排的照片 ---------------- */
+/* ---------------- 散点钉排的照片（钉着微微浮动） ---------------- */
 .wall {
   position: absolute;
   inset: 0;
@@ -132,38 +155,60 @@ body {
   left: var(--x);
   top: var(--y);
   width: var(--w);
-  transform: translate(-50%, -50%) rotate(var(--tilt));
+  transform: translate(-50%, -50%);
   cursor: pointer;
   opacity: 0;
-  transition: opacity .6s ease, transform .45s cubic-bezier(.22, .61, .36, 1);
+  transition: opacity .6s ease;
 }
 .photo-item.in-view { opacity: 1; }
-.photo-item:hover {
-  z-index: 30;
-  transform: translate(-50%, -50%) rotate(0deg) scale(1.12);
+.photo-item:hover { z-index: 30; }
+
+.photo-item .polaroid {
+  position: relative;
+  background: #fdfbf7;
+  padding: 4px;
+  border-radius: 1px;
+  transform: rotate(var(--tilt));
+  transform-origin: 50% 10%;
+  /* 钉在墙上，随风轻轻浮动 */
+  animation: photo-float var(--fdur, 7s) ease-in-out var(--fdelay, 0s) infinite;
+  box-shadow:
+    0 1px 2px rgba(60, 45, 30, .16),
+    0 10px 18px -10px rgba(60, 45, 30, .3),
+    0 2px 5px rgba(60, 45, 30, .12);
+  transition: box-shadow .5s ease;
+}
+@keyframes photo-float {
+  0%, 100% { transform: rotate(var(--tilt)) translate3d(0, 0, 0); }
+  50%      { transform: rotate(calc(var(--tilt) + var(--fr, .5deg))) translate3d(var(--fx, 1px), var(--fy, -5px), 0); }
+}
+.photo-item:hover .polaroid {
+  animation: none;
+  transform: rotate(0deg) translateY(-9px) scale(1.07);
+  box-shadow:
+    0 3px 6px rgba(60, 45, 30, .18),
+    0 26px 42px -16px rgba(60, 45, 30, .42);
 }
 
+/* 图钉 */
 .photo-item .polaroid::before {
   content: "";
   position: absolute;
   top: -4px; left: var(--pin-x, 50%);
-  width: 9px; height: 9px;
+  width: 8px; height: 8px;
   border-radius: 50%;
   transform: translateX(-50%);
   background: radial-gradient(circle at 32% 28%, var(--pin-hi, #efe7da), var(--pin, #8e7862) 58%, var(--pin-dark, #5c4832));
-  box-shadow: 0 2px 4px rgba(52, 36, 24, .38), inset 0 -1px 2px rgba(0, 0, 0, .2);
+  box-shadow: 0 2px 4px rgba(52, 36, 24, .42), inset 0 -1px 2px rgba(0, 0, 0, .22);
   z-index: 4;
 }
 
 .polaroid {
   position: relative;
   background: #fdfbf7;
-  padding: 5px 5px 0;
   border-radius: 1px;
-  box-shadow:
-    0 1px 2px rgba(60, 45, 30, .14),
-    0 8px 16px -10px rgba(60, 45, 30, .28);
 }
+
 .polaroid-photo {
   position: relative;
   width: 100%;
@@ -178,18 +223,6 @@ body {
   transition: transform .8s cubic-bezier(.22, .61, .36, 1), filter .6s ease;
 }
 .photo-item:hover .polaroid-photo img { transform: scale(1.06); filter: saturate(1.05); }
-
-.polaroid-caption {
-  padding: 5px 2px 7px;
-  text-align: center;
-  font-family: var(--hand);
-  font-size: 9px; letter-spacing: 1px;
-  line-height: 1.5;
-  color: #ab9c8d;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 
 /* ---------------- 钉在墙上的纸 ---------------- */
 .paper {
@@ -591,9 +624,9 @@ body {
     position: static;
     left: auto; top: auto;
     width: 100%;
-    transform: rotate(var(--tilt));
+    transform: none;
   }
-  .photo-item:hover { transform: rotate(0deg) scale(1.03); }
+  .photo-item:hover .polaroid { transform: rotate(0deg) translateY(-6px) scale(1.03); }
   .paper {
     position: static;
     width: min(340px, 100%);

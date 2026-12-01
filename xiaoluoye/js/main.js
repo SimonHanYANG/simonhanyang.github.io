@@ -88,7 +88,7 @@
     setInterval(tick, 1000);
   }
 
-  /* ---------------- 照片墙（毛毡板散点钉排） ---------------- */
+  /* ---------------- 照片墙（画廊式行排列 + 轻轻浮动） ---------------- */
   function initWall() {
     var wall = $('#photoWall');
     if (!wall || !DATA.photos) return;
@@ -99,19 +99,6 @@
     function rnd() {
       seed = (seed * 1664525 + 1013904223) % 4294967296;
       return seed / 4294967296;
-    }
-
-    // 墙上两张纸占用的区域（百分比），照片中心避开
-    var reserved = [
-      { x1: 1, x2: 19, y1: 1, y2: 28 },   // 左上：纪念日倒计时
-      { x1: 77, x2: 99, y1: 1, y2: 42 }   // 右上：日历
-    ];
-    function inReserved(x, y) {
-      for (var k = 0; k < reserved.length; k++) {
-        var r = reserved[k];
-        if (x >= r.x1 && x <= r.x2 && y >= r.y1 && y <= r.y2) return true;
-      }
-      return false;
     }
 
     var rect = wall.getBoundingClientRect();
@@ -125,78 +112,76 @@
     ];
     var ratios = ['4 / 5', '1 / 1', '5 / 4', '4 / 5', '3 / 4'];
 
-    // 网格散点：空闲格子 + 抖动
-    var cols = 8, rows = 5;
-    var cells = [];
-    for (var r = 0; r < rows; r++) {
-      for (var c = 0; c < cols; c++) {
-        var cx = ((c + 0.5) / cols) * 100;
-        var cy = 6 + ((r + 0.5) / rows) * 82;
-        if (!inReserved(cx, cy)) cells.push([cx, cy]);
+    // 三行画廊式排布：第一行居中避开两角的纸，二三行通栏
+    var rowsPlan = [
+      { count: 4, x0: 21, x1: 75 },
+      { count: 8, x0: 3.5, x1: 96.5 },
+      { count: 8, x0: 3.5, x1: 96.5 }
+    ];
+    var usableH = H - 78;               // 底部留给滚动寄语
+    var rowH = usableH / rowsPlan.length;
+
+    var idx = 0;
+    rowsPlan.forEach(function (row, ri) {
+      var slotW = ((row.x1 - row.x0) / 100 * W) / row.count;
+      var cyBase = 8 + rowH * (ri + 0.5);
+      for (let k = 0; k < row.count && idx < count; k++, idx++) {
+        const pi = idx;
+        var item = document.createElement('article');
+        item.className = 'photo-item';
+        item.setAttribute('data-index', pi);
+
+        // 照片宽度：行内轻微变化，太高就收窄
+        var wPx = slotW * (0.86 + rnd() * 0.2);
+        var maxH = rowH * 0.92 - 16;
+        if (wPx * 1.28 + 16 > maxH) wPx = (maxH - 16) / 1.28;
+        var wPct = wPx / W * 100;
+
+        var x = ((row.x0 / 100 * W) + slotW * (k + 0.5) + (rnd() * 18 - 9)) / W * 100;
+        var y = ((cyBase + (rnd() * 24 - 12)) / H * 100);
+        x = Math.min(100 - wPct / 2 - 1.5, Math.max(wPct / 2 + 1.5, x));
+
+        var pin = pinColors[pi % pinColors.length];
+        item.style.setProperty('--x', x.toFixed(2) + '%');
+        item.style.setProperty('--y', y.toFixed(2) + '%');
+        item.style.setProperty('--w', wPct.toFixed(2) + '%');
+        item.style.setProperty('--tilt', (rnd() * 4.8 - 2.4).toFixed(1) + 'deg');
+        item.style.setProperty('--ar', ratios[pi % ratios.length]);
+        item.style.setProperty('--pin', pin[0]);
+        item.style.setProperty('--pin-hi', pin[1]);
+        item.style.setProperty('--pin-dark', pin[2]);
+        item.style.setProperty('--pin-x', (34 + rnd() * 32).toFixed(0) + '%');
+        item.style.setProperty('--z', String(2 + (pi % 5)));
+
+        // 每张照片浮动节奏不同，像真的钉着轻轻晃
+        item.style.setProperty('--fdur', (5.5 + rnd() * 4).toFixed(1) + 's');
+        item.style.setProperty('--fdelay', (-rnd() * 6).toFixed(1) + 's');
+        item.style.setProperty('--fr', (0.3 + rnd() * 0.5).toFixed(2) + 'deg');
+        item.style.setProperty('--fx', (rnd() * 3 - 1.5).toFixed(1) + 'px');
+        item.style.setProperty('--fy', (-3 - rnd() * 4).toFixed(1) + 'px');
+
+        item.innerHTML =
+          '<figure class="polaroid">' +
+            '<div class="polaroid-photo"><img src="' + DATA.photos[pi].src + '" alt="" loading="lazy"></div>' +
+          '</figure>';
+        item.addEventListener('click', function () { openStory(pi); });
+        wall.appendChild(item);
       }
-    }
-    // 确定性打乱
-    for (var i = cells.length - 1; i > 0; i--) {
-      var j = Math.floor(rnd() * (i + 1));
-      var t = cells[i]; cells[i] = cells[j]; cells[j] = t;
-    }
-
-    DATA.photos.forEach(function (photo, i) {
-      var item = document.createElement('article');
-      item.className = 'photo-item';
-      item.setAttribute('data-index', i);
-
-      var cell = cells[i % cells.length] || [10 + rnd() * 80, 20 + rnd() * 55];
-      var wPct = 9.5 + rnd() * 2;
-      var wPx = W * wPct / 100;
-      var hPx = wPx * 1.3 + 22;
-      var yMin = (hPx / 2 + 8) / H * 100;
-      var yMax = (H - hPx / 2 - 58) / H * 100;
-      if (yMax < yMin) { yMin = 25; yMax = 60; }
-
-      var x = cell[0] + (rnd() * 8 - 4);
-      var y = yMin + ((cell[1] - 6) / 82) * (yMax - yMin) + (rnd() * 6 - 3);
-      x = Math.min(100 - wPct / 2 - 2, Math.max(wPct / 2 + 2, x));
-      y = Math.min(yMax, Math.max(yMin, y));
-
-      var pin = pinColors[i % pinColors.length];
-      item.style.setProperty('--x', x.toFixed(2) + '%');
-      item.style.setProperty('--y', y.toFixed(2) + '%');
-      item.style.setProperty('--w', wPct.toFixed(2) + '%');
-      item.style.setProperty('--tilt', (rnd() * 6 - 3).toFixed(1) + 'deg');
-      item.style.setProperty('--ar', ratios[i % ratios.length]);
-      item.style.setProperty('--pin', pin[0]);
-      item.style.setProperty('--pin-hi', pin[1]);
-      item.style.setProperty('--pin-dark', pin[2]);
-      item.style.setProperty('--pin-x', (32 + rnd() * 36).toFixed(0) + '%');
-      item.style.setProperty('--z', String(2 + (i % 5)));
-
-      item.innerHTML =
-        '<figure class="polaroid">' +
-          '<div class="polaroid-photo"><img src="' + photo.src + '" alt="' + photo.title + '" loading="lazy"></div>' +
-          '<figcaption class="polaroid-caption">' + (photo.caption || photo.title || '') + '</figcaption>' +
-        '</figure>';
-      item.addEventListener('click', function () { openStory(i); });
-      wall.appendChild(item);
     });
 
     // 进入视口时的浮现动画（带兜底，保证照片一定显示）
     var all = Array.prototype.slice.call(wall.children);
-    function reveal(el, delay) {
-      setTimeout(function () { el.classList.add('in-view'); }, delay);
-    }
     if ('IntersectionObserver' in window) {
       var io = new IntersectionObserver(function (entries) {
         entries.forEach(function (e) {
           if (e.isIntersecting) {
-            reveal(e.target, (all.indexOf(e.target) % 4) * 90);
+            setTimeout(function () { e.target.classList.add('in-view'); }, (all.indexOf(e.target) % 4) * 90);
             io.unobserve(e.target);
           }
         });
       }, { threshold: 0.05 });
       all.forEach(function (el) { io.observe(el); });
     }
-    // 兜底：1 秒后无论如何都显示
     setTimeout(function () { all.forEach(function (el) { el.classList.add('in-view'); }); }, 1000);
   }
 

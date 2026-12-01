@@ -38,6 +38,14 @@
     return new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
   }
 
+  /** 在一起的精确时刻（含时刻） */
+  function togetherStart() {
+    var d = parseISO(DATA.couple.togetherDate);
+    var t = (DATA.couple.togetherTime || '00:00').split(':');
+    d.setHours(parseInt(t[0], 10) || 0, parseInt(t[1], 10) || 0, 0, 0);
+    return d;
+  }
+
   /* ---------------- 飘落的花瓣 ---------------- */
   function initPetals() {
     var box = $('#petals');
@@ -60,7 +68,7 @@
 
   /* ---------------- 首屏实时计时 ---------------- */
   function initHeroCounter() {
-    var start = parseISO(DATA.couple.togetherDate);
+    var start = togetherStart();
     var el = {
       d: $('#cDays'), h: $('#cHours'), m: $('#cMins'), s: $('#cSecs')
     };
@@ -239,17 +247,15 @@
     var items = [];
 
     // 1) 下一个纪念日（10-16）
-    var mdA = parseMD(DATA.couple.togetherDate.slice(5));
+    var mdA = parseMD(DATA.couple.togetherDate.slice(5, 10));
     var anniv = nextOccurrence(mdA.month, mdA.day);
     var annivNum = anniv.getFullYear() - together.getFullYear();
     items.push({
-      chip: '纪念',
-      title: '纪念日倒计时',
-      date: '每年 ' + mdA.month + ' 月 ' + mdA.day + ' 日 · 在一起的日子',
+      title: '在一起纪念日',
+      date: '每年 ' + mdA.month + ' 月 ' + mdA.day + ' 日',
       main: daysUntil(anniv),
       unit: '天',
-      sub: anniv.getFullYear() + ' 年的这一天，是我们的 ' + annivNum + ' 周年',
-      progress: yearProgress(mdA.month, mdA.day)
+      sub: anniv.getFullYear() + ' 年的这一天，是我们的 ' + annivNum + ' 周年'
     });
 
     // 2) 生日倒计时
@@ -257,39 +263,24 @@
       var md = parseMD(b.solar);
       var d = nextOccurrence(md.month, md.day);
       items.push({
-        chip: '生日',
-        title: b.name + '的生日',
+        title: (b.displayName || b.name) + '的生日',
         date: b.lunarLabel + ' · ' + b.solarLabel,
         main: daysUntil(d),
         unit: '天',
-        sub: b.wish || '生日那天，要许一个关于我们的愿望',
-        progress: yearProgress(md.month, md.day)
+        sub: b.wish || '生日那天，要许一个关于我们的愿望'
       });
     });
 
     box.innerHTML = items.map(function (it) {
       return '<article class="count-card">' +
-        '<div class="count-chip">' + it.chip + '</div>' +
         '<div class="count-info">' +
           '<h3 class="count-title">' + it.title + '</h3>' +
           '<p class="count-date">' + it.date + '</p>' +
           '<p class="count-sub">' + it.sub + '</p>' +
         '</div>' +
         '<div class="count-main"><b>' + it.main + '</b><i>' + it.unit + '</i></div>' +
-        (it.progress !== null && it.progress !== undefined
-          ? '<div class="count-progress"><span style="width:' + it.progress + '%"></span></div>'
-          : '') +
         '</article>';
     }).join('');
-  }
-
-  /** 距离下个年度日子的进度（今年已经走了多少） */
-  function yearProgress(month, day) {
-    var now = new Date();
-    var last = new Date(now.getFullYear(), month - 1, day);
-    if (last > now) last = new Date(now.getFullYear() - 1, month - 1, day);
-    var next = new Date(last.getFullYear() + 1, month - 1, day);
-    return Math.min(100, Math.max(0, ((now - last) / (next - last)) * 100)).toFixed(1);
   }
 
   /* ---------------- 日历 ---------------- */
@@ -308,7 +299,7 @@
       var md = parseMD(b.solar);
       list.push({
         month: md.month, day: md.day,
-        type: 'birthday', title: b.name + '的生日',
+        type: 'birthday', title: (b.displayName || b.name) + '的生日',
         desc: b.lunarLabel + ' · ' + b.solarLabel
       });
     });
@@ -339,12 +330,12 @@
       });
       if (hit) {
         cls += ' marked ' + hit.type;
-        mark = '<span class="mark">' + (hit.type === 'birthday' ? '★' : '❤') + '</span>';
+        mark = '<span class="mark"></span>';
       }
       // 每月 16 日：小小的月度纪念
       if (!hit && d === parseISO(DATA.couple.togetherDate).getDate()) {
         cls += ' marked love';
-        mark = '<span class="mark">❤</span>';
+        mark = '<span class="mark"></span>';
       }
       if (isToday) cls += ' today';
 

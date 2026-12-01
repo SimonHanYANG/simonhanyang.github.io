@@ -17,6 +17,7 @@ window.SITE_DATA = {
     left: { name: '杨涵', role: '我' },
     right: { name: '刘思雯', role: '我最爱的人' },
     togetherDate: '2026-10-16', // 在一起的日子
+    togetherTime: '17:30',     // 在一起的时刻（下午五点半）
     motto: '落叶归根，而我归你。'
   },
 
@@ -24,6 +25,7 @@ window.SITE_DATA = {
   birthdays: [
     {
       name: '刘思雯',
+      displayName: '思思小孩',
       who: '她',
       solar: '01-23',          // 阳历生日（倒计时依据）
       lunarLabel: '农历腊月十七', // 农历生日（展示）
@@ -34,6 +36,7 @@ window.SITE_DATA = {
     },
     {
       name: '杨涵',
+      displayName: '涵涵大人',
       who: '我',
       solar: '09-17',
       lunarLabel: '农历八月初一',

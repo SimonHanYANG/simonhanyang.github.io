@@ -13,78 +13,73 @@
   <!-- 飘落的落叶 -->
   <div class="petals" id="petals" aria-hidden="true"></div>
 
-  <div class="layout">
+  <!-- ============ 第一屏：整面照片墙 ============ -->
+  <header class="hero">
+    <div class="hero-brand">
+      <p class="hero-names">杨涵 <span class="heart">❤</span> 刘思雯</p>
+      <h1 class="hero-site">小落叶</h1>
+      <p class="hero-motto">落叶归根，而我归你。</p>
+    </div>
 
-    <!-- ============ 毛毡照片墙 ============ -->
-    <main class="board-area">
-      <div class="board-frame">
-        <div class="board-surface">
-          <div class="wall" id="photoWall"><!-- 由脚本生成 --></div>
-        </div>
+    <div class="board-frame">
+      <div class="board-surface">
+        <div class="wall" id="photoWall"><!-- 由脚本生成 --></div>
       </div>
-    </main>
+    </div>
 
-    <!-- ============ 侧边栏 ============ -->
-    <aside class="sidebar">
+    <a class="hero-scroll" href="#time">向下 · 看看我们的日子</a>
+  </header>
 
-      <header class="side-brand">
-        <div class="side-names">杨涵 <span class="heart">❤</span> 刘思雯</div>
-        <div class="side-site">小落叶</div>
-        <p class="side-motto">落叶归根，而我归你。</p>
-      </header>
+  <!-- ============ 在一起的时光 ============ -->
+  <section class="section" id="time">
+    <p class="section-label">在一起的时光</p>
+    <div class="counter-row">
+      <div class="counter-cell"><b id="cDays">--</b><i>天</i></div>
+      <div class="counter-cell"><b id="cHours">--</b><i>时</i></div>
+      <div class="counter-cell"><b id="cMins">--</b><i>分</i></div>
+      <div class="counter-cell"><b id="cSecs">--</b><i>秒</i></div>
+    </div>
+    <p class="section-note">自 2026 年 10 月 16 日 17:30 起</p>
+  </section>
 
-      <!-- 在一起实时计时 -->
-      <section class="side-card">
-        <h2 class="side-title"><span>我们已经在一起</span></h2>
-        <div class="counter-row">
-          <div class="counter-cell"><b id="cDays">--</b><i>天</i></div>
-          <div class="counter-cell"><b id="cHours">--</b><i>时</i></div>
-          <div class="counter-cell"><b id="cMins">--</b><i>分</i></div>
-          <div class="counter-cell"><b id="cSecs">--</b><i>秒</i></div>
-        </div>
-        <p class="counter-since">自从 2026 年 10 月 16 日起</p>
-      </section>
+  <!-- ============ 重要的日子 ============ -->
+  <section class="section" id="days">
+    <p class="section-label">重要的日子</p>
+    <div class="countdowns" id="countdowns"><!-- 由脚本生成 --></div>
+  </section>
 
-      <!-- 倒计时 -->
-      <section class="side-card">
-        <h2 class="side-title"><span>重要的日子</span></h2>
-        <div class="countdowns" id="countdowns"><!-- 由脚本生成 --></div>
-      </section>
+  <!-- ============ 纪念日日历 ============ -->
+  <section class="section" id="calendar">
+    <p class="section-label">纪念日日历</p>
+    <div class="calendar-card">
+      <div class="calendar-toolbar">
+        <button class="cal-nav" id="calPrev" aria-label="上个月">‹</button>
+        <h2 class="calendar-month" id="calMonth">—</h2>
+        <button class="cal-nav" id="calNext" aria-label="下个月">›</button>
+      </div>
+      <div class="calendar-weekdays">
+        <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+      </div>
+      <div class="calendar-grid" id="calGrid"><!-- 由脚本生成 --></div>
+      <div class="calendar-legend">
+        <span><i class="dot dot-today"></i>今天</span>
+        <span><i class="dot dot-love"></i>纪念日</span>
+        <span><i class="dot dot-birthday"></i>生日</span>
+      </div>
+    </div>
+  </section>
 
-      <!-- 日历 -->
-      <section class="side-card">
-        <h2 class="side-title"><span>纪念日日历</span></h2>
-        <div class="calendar-card">
-          <div class="calendar-toolbar">
-            <button class="cal-nav" id="calPrev" aria-label="上个月">‹</button>
-            <h3 class="calendar-month" id="calMonth">—</h3>
-            <button class="cal-nav" id="calNext" aria-label="下个月">›</button>
-          </div>
-          <div class="calendar-weekdays">
-            <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
-          </div>
-          <div class="calendar-grid" id="calGrid"><!-- 由脚本生成 --></div>
-          <div class="calendar-legend">
-            <span><i class="dot dot-today"></i>今天</span>
-            <span><i class="dot dot-love"></i>纪念日</span>
-            <span><i class="dot dot-birthday"></i>生日</span>
-          </div>
-        </div>
-      </section>
+  <!-- ============ 写给你的话 ============ -->
+  <section class="quote-band">
+    <p class="section-label">写给你的话</p>
+    <blockquote class="letters-quote" id="lettersQuote">遇见你之后，四季都变得温柔。</blockquote>
+    <p class="letters-by">—— 杨涵 写给 刘思雯</p>
+    <div class="letters-dots" id="lettersDots" aria-hidden="true"></div>
+  </section>
 
-      <!-- 寄语 -->
-      <section class="side-card side-letter">
-        <p class="letters-eyebrow">To My Love</p>
-        <blockquote class="letters-quote" id="lettersQuote">遇见你之后，四季都变得温柔。</blockquote>
-        <p class="letters-by">—— 杨涵 写给 刘思雯</p>
-        <div class="letters-dots" id="lettersDots" aria-hidden="true"></div>
-      </section>
-
-      <footer class="side-foot">
-        <p><span class="heart">❤</span> 小落叶 · 记录我们的每一天</p>
-      </footer>
-    </aside>
-  </div>
+  <footer class="site-foot">
+    <p><span class="heart">❤</span> 小落叶 · 记录我们的每一天</p>
+  </footer>
 
   <!-- 照片故事弹窗 -->
   <div class="story-overlay" id="storyOverlay" role="dialog" aria-modal="true" aria-hidden="true">
@@ -101,7 +96,7 @@
       </figure>
       <div class="story-text">
         <p class="story-tag" id="storyTag"></p>
-        <h3 class="story-title" id="storyTitle"></h3>
+        <h2 class="story-title" id="storyTitle"></h2>
         <p class="story-date" id="storyDate"></p>
         <div class="story-body" id="storyBody"></div>
         <p class="story-sign">永远爱你的 · 涵 <span class="heart">❤</span></p>

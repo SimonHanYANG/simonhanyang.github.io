@@ -42,6 +42,97 @@ window.ALBUM_QUOTES = [
   { text: '我们的故事，未完待续。', sign: '杨涵 · 刘思雯' }
 ];
 
+/* Downloads 里的真实照片：2026 年的日常（按拍摄日期排好）
+   caption 留空 —— 以后想写故事，就在这里补上小字 */
+window.ALBUM_REAL_2026 = [
+  { src: 'photos/y2026-01.jpg', title: '10 月 12 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-02.jpg', title: '10 月 15 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-03.jpg', title: '10 月 18 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-04.jpg', title: '10 月 18 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-05.jpg', title: '10 月 26 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-06.jpg', title: '10 月 28 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-07.jpg', title: '10 月 29 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-08.jpg', title: '10 月 29 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-09.jpg', title: '10 月 29 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-10.jpg', title: '10 月 30 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-11.jpg', title: '10 月 30 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-12.jpg', title: '10 月 30 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-13.jpg', title: '10 月 31 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-14.jpg', title: '10 月 31 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-15.jpg', title: '10 月 31 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-16.jpg', title: '10 月 31 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-17.jpg', title: '10 月 31 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-18.jpg', title: '10 月 31 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-19.jpg', title: '10 月 31 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-20.jpg', title: '10 月 31 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-21.jpg', title: '10 月 31 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-22.jpg', title: '10 月 31 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-23.jpg', title: '10 月 31 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-24.jpg', title: '11 月 1 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-25.jpg', title: '11 月 1 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-26.jpg', title: '11 月 7 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-27.jpg', title: '11 月 7 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-28.jpg', title: '11 月 7 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-29.jpg', title: '11 月 7 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-30.jpg', title: '11 月 7 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-31.jpg', title: '11 月 16 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-32.jpg', title: '11 月 16 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-33.jpg', title: '11 月 16 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-34.jpg', title: '11 月 17 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-35.jpg', title: '11 月 18 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-36.jpg', title: '11 月 18 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-37.jpg', title: '11 月 20 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-38.jpg', title: '11 月 21 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-39.jpg', title: '11 月 22 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-40.jpg', title: '11 月 22 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-41.jpg', title: '11 月 22 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-42.jpg', title: '11 月 22 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-43.jpg', title: '11 月 25 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-44.jpg', title: '11 月 26 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-45.jpg', title: '11 月 27 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-46.jpg', title: '11 月 27 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-47.jpg', title: '11 月 27 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-48.jpg', title: '11 月 28 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-49.jpg', title: '11 月 28 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-50.jpg', title: '11 月 28 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-51.jpg', title: '11 月 29 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-52.jpg', title: '11 月 29 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-53.jpg', title: '11 月 29 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-54.jpg', title: '11 月 29 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-55.jpg', title: '11 月 29 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-56.jpg', title: '11 月 29 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-57.jpg', title: '11 月 29 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-58.jpg', title: '11 月 29 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-59.jpg', title: '11 月 29 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-60.jpg', title: '11 月 29 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-61.jpg', title: '11 月 29 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-62.jpg', title: '11 月 29 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-63.jpg', title: '11 月 29 日', date: '2026 · 秋', caption: '' },
+  { src: 'photos/y2026-64.jpg', title: '12 月 2 日', date: '2026 · 冬', caption: '' },
+  { src: 'photos/y2026-65.jpg', title: '12 月 2 日', date: '2026 · 冬', caption: '' },
+  { src: 'photos/y2026-66.jpg', title: '12 月 2 日', date: '2026 · 冬', caption: '' },
+  { src: 'photos/y2026-67.jpg', title: '12 月 2 日', date: '2026 · 冬', caption: '' },
+  { src: 'photos/y2026-68.jpg', title: '12 月 2 日', date: '2026 · 冬', caption: '' },
+  { src: 'photos/y2026-69.jpg', title: '12 月 3 日', date: '2026 · 冬', caption: '' },
+  { src: 'photos/y2026-70.jpg', title: '12 月 3 日', date: '2026 · 冬', caption: '' },
+  { src: 'photos/y2026-71.jpg', title: '12 月 3 日', date: '2026 · 冬', caption: '' },
+  { src: 'photos/y2026-72.jpg', title: '12 月 4 日', date: '2026 · 冬', caption: '' },
+  { src: 'photos/y2026-73.jpg', title: '12 月 4 日', date: '2026 · 冬', caption: '' },
+  { src: 'photos/y2026-74.jpg', title: '12 月 4 日', date: '2026 · 冬', caption: '' },
+  { src: 'photos/y2026-75.jpg', title: '12 月 5 日', date: '2026 · 冬', caption: '' },
+  { src: 'photos/y2026-76.jpg', title: '12 月 5 日', date: '2026 · 冬', caption: '' },
+  { src: 'photos/y2026-77.jpg', title: '12 月 5 日', date: '2026 · 冬', caption: '' },
+  { src: 'photos/y2026-78.jpg', title: '12 月 6 日', date: '2026 · 冬', caption: '' },
+  { src: 'photos/y2026-79.jpg', title: '12 月 6 日', date: '2026 · 冬', caption: '' },
+  { src: 'photos/y2026-80.jpg', title: '12 月 6 日', date: '2026 · 冬', caption: '' },
+  { src: 'photos/y2026-81.jpg', title: '12 月 6 日', date: '2026 · 冬', caption: '' },
+  { src: 'photos/y2026-82.jpg', title: '12 月 7 日', date: '2026 · 冬', caption: '' },
+  { src: 'photos/y2026-83.jpg', title: '这一天', date: '2026 · 冬', caption: '' },
+  { src: 'photos/y2026-84.jpg', title: '这一天', date: '2026 · 冬', caption: '' },
+  { src: 'photos/y2026-85.jpg', title: '这一天', date: '2026 · 冬', caption: '' },
+  { src: 'photos/y2026-86.jpg', title: '这一天', date: '2026 · 冬', caption: '' }
+];
+
 (function () {
   'use strict';
 
@@ -52,7 +143,7 @@ window.ALBUM_QUOTES = [
 
   /* ---------------- 数据：按年份分册 ---------------- */
   var basePhotos = (window.SITE_DATA && window.SITE_DATA.photos) || [];
-  var photos = basePhotos.concat(window.ALBUM_EXTRA || []);
+  var photos = basePhotos.concat(window.ALBUM_EXTRA || [], window.ALBUM_REAL_2026 || []);
   var quotes = window.ALBUM_QUOTES || [];
 
   function yearOf(p) {
@@ -145,9 +236,11 @@ window.ALBUM_QUOTES = [
       it.photo = i;
     }
 
-    // 回声照片：每张照片在更深处再出现两次（更小、更歪），
-    // 并一直延伸到航线尽头之后，作为环绕四周的背景照片墙
-    for (var r = 0; r < 2; r++) {
+    // 回声照片：每张照片在更深处再出现（更小、更歪），
+    // 并一直延伸到航线尽头之后，作为环绕四周的背景照片墙。
+    // 照片很多时降低回声倍数，控制 3D 元素总数
+    var echoRounds = N > 60 ? 1 : 2;
+    for (var r = 0; r < echoRounds; r++) {
       for (var j = 0; j < N; j++) {
         var z2 = 900 + (j + 0.5) / N * (DEPTH + 2900) + (rnd() - 0.5) * 1100 + 380 + r * 240;
         if (z2 > DEPTH + 3900) z2 = DEPTH + 3900 - rnd() * 500;
@@ -162,8 +255,9 @@ window.ALBUM_QUOTES = [
     }
 
     // 尘埃照片：更小的缩略图撒满整个空间，飞进去时四面八方都是照片
-    for (var d = 0; d < 2 * N; d++) {
-      var z3 = 750 + (d + 0.5) / (2 * N) * (DEPTH + 2700) + (rnd() - 0.5) * 700;
+    var dustN = Math.min(2 * N, 160);
+    for (var d = 0; d < dustN; d++) {
+      var z3 = 750 + (d + 0.5) / dustN * (DEPTH + 2700) + (rnd() - 0.5) * 700;
       if (z3 > DEPTH + 3800) z3 = DEPTH + 3800 - rnd() * 400;
       if (z3 < 650) z3 = 650 + rnd() * 250;
       var ang3 = rnd() * Math.PI * 2;

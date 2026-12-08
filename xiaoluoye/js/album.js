@@ -1,37 +1,14 @@
 /* ============================================================
    小落叶 · 纪念相册（album.html）—— 3D 时光空间
    ------------------------------------------------------------
-   · ALBUM_EXTRA：相册里新增的 21~40 张照片（把照片换成你们
-     自己的即可，格式与 data.js 的 photos 相同）
+   · ALBUM_PHOTOS：★ 相册里只有你们的真实照片（把照片放进
+     photos/ 后在这里登记；date 里写哪一年，就会自动进哪一年的分册）
    · ALBUM_QUOTES：漂浮在 3D 空间里的情话卡片
    · 照片散布在一个 3D 空间里，滚动 / 拖动 / 滑动就能像飞行
      一样慢慢深入，靠近每一张照片；点照片看背后的故事
    · 底部是年份时间导航栏：每一年都是独立的一本相册，
      年份根据照片的 date 自动出现（写新的年份就会多一本）
    ============================================================ */
-window.ALBUM_EXTRA = [
-  { src: 'photos/photo-21.jpg', title: '晚风', date: '2026 · 秋', caption: '风把你的头发吹乱了，我假装顺手帮你别好' },
-  { src: 'photos/photo-22.jpg', title: '窗边', date: '2026 · 秋', caption: '你靠着窗，光落在你肩上' },
-  { src: 'photos/photo-23.jpg', title: '灯火', date: '2026 · 冬', caption: '万家灯火，我只想回到有你的那一盏' },
-  { src: 'photos/photo-24.jpg', title: '远山', date: '2026 · 冬', caption: '山的那边还是山，你的身边是我' },
-  { src: 'photos/photo-25.jpg', title: '月色', date: '2026 · 冬', caption: '今晚月色真美' },
-  { src: 'photos/photo-26.jpg', title: '归途', date: '2026 · 冬', caption: '所有的归途，都通向你' },
-  { src: 'photos/photo-27.jpg', title: '晨光', date: '2027 · 春', caption: '早安吻比闹钟温柔' },
-  { src: 'photos/photo-28.jpg', title: '街角', date: '2027 · 春', caption: '在这个街角牵住你，就牵住了全世界' },
-  { src: 'photos/photo-29.jpg', title: '雪落', date: '2027 · 春', caption: '想和你看一场雪，一不小心就白了头' },
-  { src: 'photos/photo-30.jpg', title: '春信', date: '2027 · 春', caption: '春天和你，都是如期而至' },
-  { src: 'photos/photo-31.jpg', title: '夏夜', date: '2027 · 夏', caption: '晚风、蝉鸣，和你' },
-  { src: 'photos/photo-32.jpg', title: '秋叶', date: '2027 · 秋', caption: '落叶归根，而我归你' },
-  { src: 'photos/photo-33.jpg', title: '冬阳', date: '2027 · 冬', caption: '冬天很冷，可是你在就很暖' },
-  { src: 'photos/photo-34.jpg', title: '海风', date: '2027 · 夏', caption: '把心事说给海听，海悄悄都告诉了你' },
-  { src: 'photos/photo-35.jpg', title: '旧巷', date: '2027 · 秋', caption: '慢慢走，巷子不长，我们的一生很长' },
-  { src: 'photos/photo-36.jpg', title: '星空', date: '2027 · 冬', caption: '你看星星的时候，我在看你' },
-  { src: 'photos/photo-37.jpg', title: '花期', date: '2027 · 春', caption: '花会再开，我们会一直在' },
-  { src: 'photos/photo-38.jpg', title: '远方', date: '2027 · 夏', caption: '远方不远，因为身边是你' },
-  { src: 'photos/photo-39.jpg', title: '黄昏', date: '2027 · 秋', caption: '想和你浪费每一个黄昏' },
-  { src: 'photos/photo-40.jpg', title: '日常', date: '2027 · 冬', caption: '最想要的，不过一屋两人三餐四季' }
-];
-
 /* 漂浮在 3D 空间里的情话卡片 */
 window.ALBUM_QUOTES = [
   { text: '落叶归根，而我归你。', sign: '小落叶' },
@@ -42,9 +19,9 @@ window.ALBUM_QUOTES = [
   { text: '我们的故事，未完待续。', sign: '杨涵 · 刘思雯' }
 ];
 
-/* Downloads 里的真实照片：2026 年的日常（按拍摄日期排好）
+/* ★ 你们的真实照片（按拍摄日期排好）
    caption 留空 —— 以后想写故事，就在这里补上小字 */
-window.ALBUM_REAL_2026 = [
+window.ALBUM_PHOTOS = [
   { src: 'photos/y2026-01.jpg', title: '10 月 12 日', date: '2026 · 秋', caption: '' },
   { src: 'photos/y2026-02.jpg', title: '10 月 15 日', date: '2026 · 秋', caption: '' },
   { src: 'photos/y2026-03.jpg', title: '10 月 18 日', date: '2026 · 秋', caption: '' },
@@ -141,9 +118,8 @@ window.ALBUM_REAL_2026 = [
   var world = $('#spaceWorld');
   if (!scene || !world) return;
 
-  /* ---------------- 数据：按年份分册 ---------------- */
-  var basePhotos = (window.SITE_DATA && window.SITE_DATA.photos) || [];
-  var photos = basePhotos.concat(window.ALBUM_EXTRA || [], window.ALBUM_REAL_2026 || []);
+  /* ---------------- 数据：只放真实照片（照片墙的占位图不进相册） ---------------- */
+  var photos = (window.ALBUM_PHOTOS || []).slice();
   var quotes = window.ALBUM_QUOTES || [];
 
   function yearOf(p) {
@@ -153,19 +129,22 @@ window.ALBUM_REAL_2026 = [
 
   var views = [{ key: 'all', label: '全部', list: photos.slice() }];
 
-  var years = [];
+  // 年份时间轴：从第一张照片的年份一直到「今年 + 2 年」，
+  // 每一年都有自己的相册 —— 没照片的年份是一本空册子，等着慢慢填满
+  var thisYear = new Date().getFullYear();
+  var minYear = thisYear, maxYear = thisYear + 2;
   photos.forEach(function (p) {
     var y = yearOf(p);
-    if (y > 0 && years.indexOf(y) < 0) years.push(y);
+    if (y > 0 && y < minYear) minYear = y;
+    if (y > maxYear) maxYear = y;
   });
-  years.sort();
-  years.forEach(function (y) {
+  for (var y = minYear; y <= maxYear; y++) {
     views.push({
       key: 'y' + y,
       label: String(y),
       list: photos.filter(function (p) { return yearOf(p) === y; })
     });
-  });
+  }
   var future = photos.filter(function (p) { return yearOf(p) === 0; });
   if (future.length) views.push({ key: 'future', label: '以后', list: future });
 
@@ -281,10 +260,15 @@ window.ALBUM_REAL_2026 = [
         '<div class="quote-plate"><p>' + esc(quotes[q].text) + '</p><span>' + esc(quotes[q].sign) + '</span></div>');
     }
 
-    // 尽头：未完待续
-    var endText = (view.key === 'all' || view.key === 'future')
-      ? '我们的故事，还在继续。'
-      : view.label + ' 年的故事，还在继续。';
+    // 尽头：未完待续（空册子的文案不同）
+    var endText;
+    if (N === 0) {
+      endText = '这一年还没有照片，等我们慢慢填满它。';
+    } else if (view.key === 'all' || view.key === 'future') {
+      endText = '我们的故事，还在继续。';
+    } else {
+      endText = view.label + ' 年的故事，还在继续。';
+    }
     makeItem('space-end', DEPTH + 620, 0, 0, 460, -1.2,
       '<div class="end-card"><i class="end-leaf"></i><h2>未完待续</h2>' +
       '<p>' + esc(endText) + '</p>' +

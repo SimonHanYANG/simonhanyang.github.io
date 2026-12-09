@@ -342,7 +342,10 @@ details.how .hint { margin-top: 10px; }
   /* ================= GitHub API ================= */
   function gh(path, opts) {
     opts = opts || {};
-    return fetch(API + path, {
+    /* 注意：GitHub API 对末尾多斜杠的网址会 301 跳转，浏览器遇到带令牌的
+       跨域跳转会直接抛 Failed to fetch —— 所以这里必须去掉末尾斜杠 */
+    var url = API + (path || '').replace(/\/+$/, '');
+    return fetch(url, {
       method: opts.method || 'GET',
       headers: {
         'Authorization': 'Bearer ' + token,
@@ -644,7 +647,7 @@ details.how .hint { margin-top: 10px; }
     if (!t) { setStatus('err', '请先粘贴令牌'); return; }
     token = t;
     setStatus('', '连接中…');
-    gh('/').then(function (repo) {
+    gh('').then(function (repo) {
       connected = true;
       if ($('rememberChk').checked) {
         try { localStorage.setItem('xly_gh_token', t); } catch (e) {}

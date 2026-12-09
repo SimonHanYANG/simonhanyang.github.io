@@ -514,6 +514,37 @@ body {
   color: var(--ink-3);
 }
 
+/* ---------------- 后台入口纸条（右下角） ---------------- */
+.admin-note {
+  right: 2.6%;
+  left: auto;
+  bottom: 52px;
+  z-index: 26;
+  display: block;
+  width: 218px;
+  text-align: center;
+  text-decoration: none;
+  color: inherit;
+  transform: rotate(1.05deg);
+  transition: transform .35s ease, box-shadow .35s ease;
+}
+.admin-note:hover {
+  transform: rotate(0deg) translateY(-3px);
+  box-shadow:
+    0 22px 34px -14px rgba(52, 36, 24, .46),
+    0 3px 8px rgba(52, 36, 24, .2);
+}
+.admin-note:active { transform: rotate(0deg) translateY(0) scale(.97); }
+
+@media (max-width: 640px) {
+  .album-note, .admin-note { width: 44%; bottom: 46px; }
+  .album-note { left: 3%; }
+  .admin-note { right: 3%; }
+  .album-note-kicker { letter-spacing: 3px; }
+  .album-note-title { font-size: 12px; letter-spacing: 1px; }
+  .album-note-sub { font-size: 8.5px; letter-spacing: 1px; }
+}
+
 /* ---------------- 墙底滚动的寄语 ---------------- */
 .marquee {
   position: absolute;

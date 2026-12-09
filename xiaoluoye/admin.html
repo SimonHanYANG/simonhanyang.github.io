@@ -217,6 +217,7 @@ details.how .hint { margin-top: 10px; }
       </div>
       <div style="flex:0 0 auto; display:flex; align-items:flex-end; gap:12px">
         <button id="connectBtn">连 接</button>
+        <button class="ghost" id="netCheckBtn">网络自检</button>
       </div>
       <div style="flex:0 0 auto; display:flex; align-items:flex-end">
         <label class="hint" style="display:flex; align-items:center; gap:6px; cursor:pointer">
@@ -225,6 +226,7 @@ details.how .hint { margin-top: 10px; }
       </div>
     </div>
     <p style="margin-top:12px"><span class="status" id="connStatus"><span class="dot"></span><span class="txt">未连接</span></span></p>
+    <p class="hint" id="netCheckOut" style="white-space:pre-line; margin-top:10px"></p>
     <details class="how">
       <summary>第一次用？点这里看怎么生成钥匙（3 分钟）</summary>
       <div class="hint">
@@ -677,6 +679,48 @@ details.how .hint { margin-top: 10px; }
       log('载入线上相册：' + photos.length + ' 张照片 · ' + quotes.length + ' 张情话卡片', 'dim');
     });
   }
+
+  /* ---- 网络自检：分步定位「连不上」到底断在哪 ---- */
+  on($('netCheckBtn'), 'click', function () {
+    var out = $('netCheckOut');
+    var lines = [];
+    function line(s) { lines.push(s); out.textContent = lines.join('\n'); }
+    line('网络自检中…');
+    var t = $('tokenInput').value.trim();
+
+    fetch('https://api.github.com/', { headers: { 'Accept': 'application/vnd.github+json' } })
+      .then(function (r) {
+        line('① 纯网络请求 api.github.com —— ' + (r.ok ? '✅ 通了' : 'HTTP ' + r.status));
+        return r.text();
+      })
+      .catch(function (e) {
+        line('① 纯网络请求 api.github.com —— ❌ ' + e.message +
+          '\n   → 网络层面就断了：换 VPN 节点 / 手机热点，或关掉拦截类插件');
+      })
+      .then(function () {
+        return fetch('https://api.github.com/repos/SimonHanYANG/simonhanyang.github.io', {
+          headers: {
+            'Authorization': 'Bearer ' + (t || 'no-token'),
+            'Accept': 'application/vnd.github+json',
+            'X-GitHub-Api-Version': '2022-11-28'
+          }
+        }).then(function (r) {
+          if (r.ok) line('② 带令牌的跨域请求 —— ✅ 通了' + (t ? '，令牌有效' : '（未填令牌也能通）'));
+          else if (r.status === 401) line('② 带令牌的跨域请求 —— 网络通了，但令牌无效（401）：重新生成一把粘贴');
+          else if (r.status === 404) line('② 带令牌的跨域请求 —— 网络通了，但令牌没有这个仓库的权限（404）：检查 Repository access 是否选了 simonhanyang.github.io');
+          else line('② 带令牌的跨域请求 —— HTTP ' + r.status);
+          return r.text();
+        }).catch(function (e) {
+          line('② 带令牌的跨域请求 —— ❌ ' + e.message +
+            '\n   → 多半是 VPN / 代理 / 浏览器插件拦了跨域请求：换节点或关插件；' +
+            '也要确认是用线上网址打开的本页（不是双击本地文件）');
+        });
+      })
+      .then(function () {
+        line('———');
+        line('①② 都 ✅ 就一定能连上，回来点「连接」；哪步 ❌ 就是问题所在。');
+      });
+  });
 
   on($('reloadBtn'), 'click', function () {
     if (!connected) { setStatus('err', '还没连接 GitHub'); return; }

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>相册后台 · 小落叶</title>
+<title>小落叶 · 后台</title>
 <link rel="icon" href="photos/favicon.svg" type="image/svg+xml">
 <style>
 :root {
@@ -31,7 +31,7 @@ body {
     linear-gradient(180deg, var(--paper) 0%, var(--paper-2) 52%, var(--paper) 100%);
   min-height: 100vh;
   line-height: 1.7;
-  padding-bottom: 110px;
+  padding-bottom: 120px;
 }
 .wrap { max-width: 1020px; margin: 0 auto; padding: 28px 22px 40px; }
 
@@ -40,7 +40,7 @@ body {
   display: flex; align-items: baseline; justify-content: space-between;
   gap: 16px; flex-wrap: wrap;
   border-bottom: 1px solid var(--line);
-  padding-bottom: 18px; margin-bottom: 26px;
+  padding-bottom: 18px; margin-bottom: 22px;
 }
 .brand { font-family: var(--serif); font-size: 15px; letter-spacing: .4em; color: var(--ink-3); }
 .top h1 { font-family: var(--serif); font-size: 30px; font-weight: 600; letter-spacing: .12em; }
@@ -48,6 +48,26 @@ body {
 .top-links { display: flex; gap: 16px; font-size: 13px; }
 .top-links a { color: var(--ink-2); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
 .top-links a:hover { color: var(--accent); border-color: var(--accent-2); }
+
+/* ---------------- 页签 ---------------- */
+.tabbar { display: flex; gap: 10px; margin-bottom: 22px; }
+.tab-btn {
+  flex: 1; text-align: center; cursor: pointer; user-select: none;
+  font-family: var(--serif); font-size: 17px; letter-spacing: .3em;
+  padding: 15px 10px 13px; border-radius: 3px 3px 0 0;
+  border: 1px solid var(--line); border-bottom: 2px solid var(--line);
+  background: rgba(255,255,255,.35); color: var(--ink-3);
+  transition: all .2s;
+}
+.tab-btn small { display: block; font-family: var(--sans); font-size: 11px; letter-spacing: .18em; margin-top: 3px; }
+.tab-btn:hover { color: var(--ink-2); }
+.tab-btn.active {
+  background: var(--sheet); color: var(--ink);
+  border-bottom-color: var(--accent); box-shadow: 0 -10px 30px -22px rgba(47,42,38,.5);
+}
+.tab-btn.active small { color: var(--accent); }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
 
 /* ---------------- 卡片 ---------------- */
 .card {
@@ -98,6 +118,7 @@ button.mini.danger:hover { color: #a03b3b; border-color: #c98a8a; }
 
 .hint { font-size: 12px; color: var(--ink-3); line-height: 1.9; }
 .hint code { font-family: Menlo, Consolas, monospace; font-size: 11px; background: rgba(47,42,38,.06); padding: 1px 6px; border-radius: 2px; }
+.defhint { font-size: 11px; color: var(--gold); margin-top: 4px; letter-spacing: .05em; }
 details.how { margin-top: 14px; border-top: 1px dashed var(--line); padding-top: 12px; }
 details.how summary { cursor: pointer; font-size: 13px; color: var(--accent); letter-spacing: .12em; list-style: none; }
 details.how summary::before { content: "＋ "; }
@@ -115,7 +136,7 @@ details.how .hint { margin-top: 10px; }
 .drop {
   border: 1.5px dashed rgba(162, 102, 111, .4); border-radius: 3px;
   background: rgba(200, 154, 158, .07);
-  padding: 34px 20px; text-align: center; cursor: pointer; transition: all .2s;
+  padding: 30px 20px; text-align: center; cursor: pointer; transition: all .2s;
   margin-bottom: 18px;
 }
 .drop:hover, .drop.over { background: rgba(200, 154, 158, .16); border-color: var(--accent); }
@@ -138,8 +159,18 @@ details.how .hint { margin-top: 10px; }
 .pitem .fields .row > * { min-width: 120px; }
 .pitem .name { font-size: 11px; color: var(--ink-3); letter-spacing: .08em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pitem .ops { display: flex; flex-direction: column; gap: 8px; }
+.pitem.empty img { background: repeating-linear-gradient(45deg, #ece5db 0 8px, #e4dbcd 8px 16px); }
 
-/* ---------------- 情话卡片 ---------------- */
+/* ---------------- 分页 ---------------- */
+.pager {
+  display: flex; align-items: center; justify-content: center; gap: 16px;
+  margin-top: 18px; font-size: 13px; color: var(--ink-2); letter-spacing: .1em;
+}
+.pager button { padding: 7px 18px; font-size: 13px; letter-spacing: .12em; }
+.pager .pos { font-family: Georgia, serif; color: var(--ink-3); }
+.pager .pos b { color: var(--accent); font-size: 16px; }
+
+/* ---------------- 情话 / 寄语 ---------------- */
 .qitem { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-bottom: 1px dashed var(--line); }
 .qitem:last-child { border-bottom: 0; }
 .qitem .fields { flex: 1; display: flex; flex-direction: column; gap: 8px; }
@@ -152,19 +183,21 @@ details.how .hint { margin-top: 10px; }
   border-top: 1px solid var(--line);
 }
 .publish-inner {
-  max-width: 1020px; margin: 0 auto; padding: 14px 22px;
-  display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+  max-width: 1020px; margin: 0 auto; padding: 12px 22px;
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
 }
-.publish-inner .count { font-size: 13px; color: var(--ink-2); letter-spacing: .08em; }
-.publish-inner .count b { color: var(--accent); font-size: 17px; font-family: Georgia, serif; }
+.publish-inner .count { font-size: 12.5px; color: var(--ink-2); letter-spacing: .06em; }
+.publish-inner .count b { color: var(--accent); font-size: 16px; font-family: Georgia, serif; }
 .publish-inner .spacer { flex: 1; }
-#publishBtn { padding: 13px 40px; }
+.pub-group { display: flex; align-items: center; gap: 10px; }
+.pub-group .lbl { font-size: 12px; letter-spacing: .16em; color: var(--ink-3); }
+.pub-group button { padding: 11px 22px; font-size: 13px; letter-spacing: .14em; }
 
 .log {
   font-family: Menlo, Consolas, monospace; font-size: 11.5px; line-height: 1.9;
   background: #2c2825; color: #d9cfc2; border-radius: 2px;
-  padding: 12px 14px; margin-top: 16px; max-height: 220px; overflow-y: auto;
-  white-space: pre-wrap; word-break: break-all; display: none;
+  padding: 12px 14px; margin-top: 12px; max-height: 200px; overflow-y: auto;
+  white-space: pre-wrap; word-break: break-all; display: none; width: 100%;
 }
 .log.show { display: block; }
 .log .ok { color: #a8c492; }
@@ -172,9 +205,9 @@ details.how .hint { margin-top: 10px; }
 .log .dim { color: #8a7f72; }
 
 .done-banner {
-  display: none; margin-top: 16px; padding: 16px 18px;
+  display: none; margin: 12px 0 0; padding: 14px 18px; width: 100%;
   border: 1px solid rgba(122,154,107,.45); background: rgba(122,154,107,.1); border-radius: 2px;
-  font-size: 13.5px;
+  font-size: 13px;
 }
 .done-banner.show { display: block; }
 .done-banner a { color: #5c7a4e; }
@@ -183,12 +216,14 @@ details.how .hint { margin-top: 10px; }
   .wrap { padding: 20px 14px 30px; }
   .card { padding: 20px 16px; }
   .top h1 { font-size: 24px; }
+  .tab-btn { font-size: 15px; letter-spacing: .18em; }
   .pitem { flex-wrap: wrap; }
   .pitem img { width: 72px; height: 72px; }
   .pitem .fields { min-width: 100%; }
   .qitem { flex-wrap: wrap; }
   .qitem .sign { max-width: none; }
-  #publishBtn { width: 100%; }
+  .pub-group { flex: 1; }
+  .pub-group button { flex: 1; }
 }
 </style>
 </head>
@@ -198,18 +233,18 @@ details.how .hint { margin-top: 10px; }
   <header class="top">
     <div>
       <p class="brand">小落叶</p>
-      <h1>相册后台<small>PHOTO ADMIN · 不用改代码，发照片写情话，一键上线</small></h1>
+      <h1>后台<small>PHOTO ADMIN · 3D 时光相册 和 照片墙 分开管理</small></h1>
     </div>
     <nav class="top-links">
-      <a href="album.html">看时光相册 →</a>
+      <a href="album.html">时光相册 →</a>
       <a href="index.html">照片墙 →</a>
     </nav>
   </header>
 
-  <!-- ① 连接 -->
+  <!-- 连接（两个页签共用） -->
   <section class="card">
-    <h2><span class="no">01</span>连接 GitHub</h2>
-    <p class="sub">整个后台不需要服务器和数据库 —— GitHub 仓库就是数据库。你只需要一把「钥匙」（个人访问令牌），它只存在你这台设备的浏览器里。</p>
+    <h2><span class="no">00</span>连接 GitHub</h2>
+    <p class="sub">不需要服务器和数据库 —— GitHub 仓库就是数据库。钥匙（个人访问令牌）只存在你这台设备的浏览器里。</p>
     <div class="row">
       <div style="flex:3; min-width:240px">
         <label class="f" for="tokenInput">GITHUB 个人访问令牌（PAT）</label>
@@ -230,56 +265,102 @@ details.how .hint { margin-top: 10px; }
     <details class="how">
       <summary>第一次用？点这里看怎么生成钥匙（3 分钟）</summary>
       <div class="hint">
-        1. 打开 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a>（Fine-grained tokens，需要先登录 GitHub）<br>
-        2. Token name 随便填，比如 <code>xiaoluoye-admin</code>；Expiration 选 90 天或 No expiration<br>
+        1. 打开 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a>（需登录 GitHub）<br>
+        2. Token name 随意，如 <code>xiaoluoye-admin</code>；Expiration 选 90 天或 No expiration<br>
         3. Repository access 选 <b>Only select repositories</b> → <code>simonhanyang.github.io</code><br>
-        4. Permissions → Repository permissions → <b>Contents：Read and write</b>（只需要这一个权限）<br>
-        5. 点 Generate token，把 <code>github_pat_…</code> 复制回来粘贴到上面，点「连接」<br><br>
-        安全须知：令牌只保存在你自己浏览器的会话存储里，绝不会被写进网站文件、也不会上传到任何地方。不用了随时去 <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">这里</a> 撤销。
+        4. Permissions → Repository permissions → <b>Contents：Read and write</b>（只需这一个）<br>
+        5. Generate token，把 <code>github_pat_…</code> 完整复制粘贴到上面，点「连接」<br><br>
+        令牌只保存在你自己浏览器里，绝不会写进网站文件。不用了随时去
+        <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">这里</a> 撤销。
       </div>
     </details>
   </section>
 
-  <!-- ② 上传 -->
-  <section class="card">
-    <h2><span class="no">02</span>上传新照片</h2>
-    <p class="sub">把照片拖进来，或点击选择。照片会在你的浏览器里自动压缩（最长边 1280px），日期尽量从照片自带的拍摄时间里读出来；每张照片都可以补一句想说的话。</p>
-    <div class="drop" id="dropZone">
-      <p class="big">＋ 拖照片到这里</p>
-      <p class="small">或者点击选择文件 · 支持 JPG / PNG / WebP · 可以一次选很多张</p>
-    </div>
-    <input type="file" id="fileInput" accept="image/*" multiple hidden>
-    <div class="plist" id="pendingList"></div>
-    <p class="hint" id="pendingEmpty">还没有待上传的照片。上传的照片会排在现有相册的最后面（时间轴上就是最新的一页）。</p>
-  </section>
+  <!-- 页签 -->
+  <div class="tabbar" role="tablist">
+    <div class="tab-btn active" data-tab="album" role="tab">3D 时光相册<small>漂浮在时光里的照片</small></div>
+    <div class="tab-btn" data-tab="wall" role="tab">照片墙<small>毛毡墙 · 留言 · 故事</small></div>
+  </div>
 
-  <!-- ③ 现有照片 -->
-  <section class="card">
-    <h2><span class="no">03</span>已有照片 · 改文字</h2>
-    <p class="sub">给照片补一句故事、改个标题或日期，或者把它从相册里撤下来（照片文件会保留在仓库里，随时可以再加回来）。</p>
-    <div class="row" style="margin-bottom:14px">
-      <button class="ghost" id="reloadBtn">↻ 重新载入线上数据</button>
-    </div>
-    <div class="plist" id="existingList"></div>
-    <p class="hint" id="existingEmpty">连接 GitHub 后，这里会显示相册里的全部照片。</p>
-  </section>
+  <!-- ================= 相册页签 ================= -->
+  <div class="tab-panel active" id="tabAlbum">
 
-  <!-- ④ 情话 -->
-  <section class="card">
-    <h2><span class="no">04</span>漂浮的情话卡片</h2>
-    <p class="sub">这些话会以卡片的形式飘在 3D 时光空间里。想说什么，写在这里。</p>
-    <div id="quoteList"></div>
-    <button class="ghost" id="addQuoteBtn" style="margin-top:12px">＋ 再加一张卡片</button>
-  </section>
+    <section class="card">
+      <h2><span class="no">A1</span>上传新照片到 3D 时光相册</h2>
+      <p class="sub">拖照片进来，自动压缩（最长边 1280px）、自动读拍摄日期、自动归档命名；每张可以写一句话。新照片排在相册最后（时间轴最新的一页）。</p>
+      <div class="drop" id="dropAlbum">
+        <p class="big">＋ 拖照片到这里</p>
+        <p class="small">或者点击选择文件 · 支持 JPG / PNG / WebP · 可一次选很多张</p>
+      </div>
+      <input type="file" id="fileAlbum" accept="image/*" multiple hidden>
+      <div class="plist" id="albPending"></div>
+      <p class="hint" id="albPendingEmpty">还没有待上传的照片。</p>
+    </section>
 
+    <section class="card">
+      <h2><span class="no">A2</span>相册里的照片 · 改文字</h2>
+      <p class="sub">给照片补一句故事、改标题或日期，也可以从相册撤下来（文件保留在仓库，随时可加回）。</p>
+      <div class="plist" id="albList"></div>
+      <p class="hint" id="albListEmpty">连接 GitHub 后，这里会显示相册里的全部照片。</p>
+      <div class="pager" id="albPager"></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="no">A3</span>漂浮的情话卡片</h2>
+      <p class="sub">这些话会以卡片形式飘在 3D 时光空间里。</p>
+      <div id="quoteList"></div>
+      <button class="ghost" id="addQuoteBtn" style="margin-top:12px">＋ 再加一张卡片</button>
+    </section>
+
+  </div>
+
+  <!-- ================= 照片墙页签 ================= -->
+  <div class="tab-panel" id="tabWall">
+
+    <section class="card">
+      <h2><span class="no">W1</span>上传照片到照片墙</h2>
+      <p class="sub">拖照片进来（自动压缩归档）。每张可以写：拍立得小字（不写就用默认文字）、点开后的故事、小标签。照片多时墙上会出现「换一组照片」按钮，一次只展示合适的一组。</p>
+      <div class="drop" id="dropWall">
+        <p class="big">＋ 拖照片到这里</p>
+        <p class="small">或者点击选择文件 · 支持 JPG / PNG / WebP · 可一次选很多张</p>
+      </div>
+      <input type="file" id="fileWall" accept="image/*" multiple hidden>
+      <div class="plist" id="walPending"></div>
+      <p class="hint" id="walPendingEmpty">还没有待上传的照片。</p>
+    </section>
+
+    <section class="card">
+      <h2><span class="no">W2</span>墙上的照片 · 图片 / 小字 / 故事</h2>
+      <p class="sub">可以换图片（填图片路径或从已有照片里选）、写拍立得小字（<b>留空 = 用默认文字</b>）、写点开照片后的故事（一行一段）。</p>
+      <div class="plist" id="walList"></div>
+      <p class="hint" id="walListEmpty">连接 GitHub 后，这里会显示墙上的照片。</p>
+      <div class="pager" id="walPager"></div>
+      <button class="ghost" id="addWallBtn" style="margin-top:14px">＋ 新增一格（换别的图片）</button>
+    </section>
+
+    <section class="card">
+      <h2><span class="no">W3</span>底部滚动寄语</h2>
+      <p class="sub">照片墙最下面缓缓滚动的「写给你的话」，一行一条。</p>
+      <div id="letterList"></div>
+      <button class="ghost" id="addLetterBtn" style="margin-top:12px">＋ 再加一条</button>
+    </section>
+
+  </div>
+
+  <datalist id="imgList"></datalist>
 </div>
 
 <!-- 发布底栏 -->
 <div class="publish-bar">
   <div class="publish-inner">
-    <span class="count">待上传 <b id="pendCount">0</b> 张 · 相册共 <b id="totalCount">0</b> 张</span>
-    <span class="spacer"></span>
-    <button id="publishBtn" disabled>发布到网站</button>
+    <div class="pub-group">
+      <span class="lbl">时光相册 · 待传 <b id="albPendCount">0</b></span>
+      <button id="publishAlbumBtn" disabled>发布相册</button>
+    </div>
+    <div class="pub-group">
+      <span class="lbl">照片墙 · 待传 <b id="walPendCount">0</b></span>
+      <button id="publishWallBtn" disabled>发布照片墙</button>
+    </div>
   </div>
 </div>
 
@@ -292,20 +373,22 @@ details.how .hint { margin-top: 10px; }
   var REPO = 'simonhanyang.github.io';
   var BRANCH = 'main';
   var BASE = 'xiaoluoye';
-  var DATA_PATH = BASE + '/js/photos.js';
+  var ALB_PATH = BASE + '/js/photos.js';    // 3D 相册数据
+  var WAL_PATH = BASE + '/js/wall.js';      // 照片墙数据
+  var DATA_PATH = BASE + '/js/data.js';     // 照片墙默认数据
   var API = 'https://api.github.com/repos/' + OWNER + '/' + REPO;
   var SITE = 'https://simonhanyang.github.io/xiaoluoye/';
   var MAX_EDGE = 1280;
   var QUALITY = 0.82;
+  var PAGE_SIZE = 8;
 
-  /* ================= 状态 ================= */
+  /* ================= 状态：相册 / 照片墙 完全分开 ================= */
   var token = '';
   var connected = false;
-  var photos = [];   // 现有照片 { src, title, date, caption }
-  var quotes = [];   // [{ text, sign }]
-  var pending = [];  // 待上传 { file, name, base64, dataUrl, title, date, caption }
-  var busy = false;
-  var loaded = false; // 线上数据是否已成功载入（没载入之前绝不允许发布，防止把空相册发上去）
+  var busy = { album: false, wall: false };
+  var alb = { photos: [], quotes: [], pending: [], loaded: false, basePhotos: '', baseQuotes: '', page: 1 };
+  var wal = { photos: [], letters: [], pending: [], loaded: false, basePhotos: '', baseLetters: '', page: 1, defaults: {} };
+  var repoImages = [];
 
   function $(id) { return document.getElementById(id); }
   function on(el, ev, fn) { el.addEventListener(ev, fn); }
@@ -323,7 +406,7 @@ details.how .hint { margin-top: 10px; }
       box = document.createElement('div');
       box.id = 'logBox';
       box.className = 'log';
-      document.querySelector('.publish-bar .publish-inner').appendChild(box);
+      document.querySelector('.publish-inner').appendChild(box);
     }
     box.classList.add('show');
     var line = document.createElement('div');
@@ -337,6 +420,17 @@ details.how .hint { margin-top: 10px; }
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
+  }
+
+  /* 把浏览器报错翻译成人话：分清「网络没通」和「GitHub 拒绝」 */
+  function friendlyError(err) {
+    var m = (err && err.message) || String(err);
+    if (/Failed to fetch|NetworkError|Load failed|network/i.test(m)) {
+      return '连不上 api.github.com —— 这是网络问题，不是令牌的问题。这个域名在国内经常访问不了：' +
+        '开 / 换一个 VPN 节点，或用手机热点，再点「连接」。（验证方法：浏览器打开 ' +
+        'https://api.github.com ，能看到一串 JSON 文字才算通）';
+    }
+    return m;
   }
 
   /* ================= GitHub API ================= */
@@ -366,13 +460,18 @@ details.how .hint { margin-top: 10px; }
     });
   }
 
-  /* 从 photos.js 源码里安全地抠出一个 JSON 数组（括号配平扫描，不怕字符串里出现 ];） */
+  /* 从数据文件里安全地抠出一个 JSON 数组（括号配平扫描，不怕字符串里出现 ];）
+     数组写的是 null 或不存在时返回 [] */
   function extractJson(src, name) {
     var marker = 'window.' + name;
     var i = src.indexOf(marker);
-    if (i < 0) throw new Error('数据文件里找不到 ' + marker);
-    var j = src.indexOf('[', i);
-    if (j < 0) throw new Error('数据文件格式不对：' + marker);
+    if (i < 0) return [];
+    var eq = src.indexOf('=', i);
+    if (eq < 0) return [];
+    var j = eq + 1;
+    while (j < src.length && /\s/.test(src.charAt(j))) j++;
+    var first = src.charAt(j);
+    if (first !== '[' && first !== '{') return [];   // null / 未定义
     var depth = 0, inStr = false, esc = false, k;
     for (k = j; k < src.length; k++) {
       var c = src.charAt(k);
@@ -389,41 +488,69 @@ details.how .hint { margin-top: 10px; }
     return JSON.parse(src.slice(j, k + 1));
   }
 
-  /* ================= 日期工具 ================= */
-  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  /* ================= 序列化数据文件 ================= */
+  function dataHeader(title, lines) {
+    var s = '/* ============================================================\n';
+    s += '   小落叶 · ' + title + '\n';
+    s += '   ------------------------------------------------------------\n';
+    lines.forEach(function (l) { s += '   ' + l + '\n'; });
+    s += '   ============================================================ */\n\n';
+    return s;
+  }
 
-  function seasonOf(month) {
-    if (month >= 3 && month <= 5) return '春';
-    if (month >= 6 && month <= 8) return '夏';
-    if (month >= 9 && month <= 11) return '秋';
+  function serializeAlbum(list) {
+    return dataHeader('相册数据（js/photos.js）', [
+      '这个文件由「后台」admin.html 自动重新生成，不用手改。',
+      '· ALBUM_PHOTOS：3D 相册里的照片（真实照片）',
+      '· ALBUM_QUOTES：漂浮在 3D 空间里的情话卡片',
+      '想手动改也可以：改完保存，重新部署即可。'
+    ]) +
+      'window.ALBUM_QUOTES = ' + JSON.stringify(alb.quotes, null, 2) + ';\n\n' +
+      'window.ALBUM_PHOTOS = ' + JSON.stringify(list, null, 2) + ';\n';
+  }
+
+  function serializeWall(photoList, letterList) {
+    return dataHeader('照片墙数据（js/wall.js）', [
+      '这个文件由「后台」admin.html 自动重新生成，不用手改。',
+      '· WALL_PHOTOS：钉在照片墙上的照片（含拍立得小字、故事）',
+      '· WALL_LETTERS：照片墙底部缓缓滚动的寄语',
+      '想手动改也可以：改完保存，重新部署即可。'
+    ]) +
+      'window.WALL_PHOTOS = ' + JSON.stringify(photoList, null, 2) + ';\n\n' +
+      'window.WALL_LETTERS = ' + JSON.stringify(letterList, null, 2) + ';\n\n' +
+      '/* 应用到照片墙（本文件在 data.js 之后、main.js 之前加载）*/\n' +
+      'if (window.SITE_DATA) {\n' +
+      '  if (window.WALL_PHOTOS && window.WALL_PHOTOS.length) window.SITE_DATA.photos = window.WALL_PHOTOS;\n' +
+      '  if (window.WALL_LETTERS && window.WALL_LETTERS.length) window.SITE_DATA.letters = window.WALL_LETTERS;\n' +
+      '}\n';
+  }
+
+  /* ================= 日期 / EXIF / 压缩 ================= */
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function seasonOf(m) {
+    if (m >= 3 && m <= 5) return '春';
+    if (m >= 6 && m <= 8) return '夏';
+    if (m >= 9 && m <= 11) return '秋';
     return '冬';
   }
-
   function fromDateParts(y, m, d) {
-    return {
-      title: m + ' 月 ' + d + ' 日',
-      date: y + ' · ' + seasonOf(m)
-    };
+    return { title: m + ' 月 ' + d + ' 日', date: y + ' · ' + seasonOf(m) };
   }
-
   function todayParts() {
-    var now = new Date();
-    return { y: now.getFullYear(), m: now.getMonth() + 1, d: now.getDate() };
+    var n = new Date();
+    return { y: n.getFullYear(), m: n.getMonth() + 1, d: n.getDate() };
   }
-
   function yearOfRecord(rec) {
     var m = /(\d{4})/.exec(rec.date || '');
     return m ? parseInt(m[1], 10) : todayParts().y;
   }
 
-  /* ---- 轻量 EXIF 读取：只要拍摄日期那一行 ---- */
   function readExifDate(file) {
     return new Promise(function (resolve) {
       if (!window.FileReader) return resolve(null);
       var fr = new FileReader();
       fr.onload = function () {
-        try { resolve(parseExifDate(fr.result)); }
-        catch (e) { resolve(null); }
+        try { resolve(parseExifDate(fr.result)); } catch (e) { resolve(null); }
       };
       fr.onerror = function () { resolve(null); };
       fr.readAsArrayBuffer(file.slice(0, 262144));
@@ -454,7 +581,6 @@ details.how .hint { margin-top: 10px; }
     function u16(o) { return v.getUint16(base + o, little); }
     function u32(o) { return v.getUint32(base + o, little); }
     if (u16(2) !== 42) return null;
-
     function readStr(off, count) {
       var ptr = count <= 4 ? off + 8 : u32(off + 8);
       var s = '';
@@ -470,7 +596,7 @@ details.how .hint { margin-top: 10px; }
         var e = off + 2 + i * 12;
         if (e + 12 > v.byteLength - base) break;
         var tag = u16(e), type = u16(e + 2), count = u32(e + 4);
-        if (want === 'ifd0' && tag === 0x8769) return u32(e + 8); // Exif IFD 指针
+        if (want === 'ifd0' && tag === 0x8769) return u32(e + 8);
         if (type === 2 && (tag === 0x0132 || tag === 0x9003 || tag === 0x9004) && count > 0) {
           var s = readStr(e, count);
           if (/^\d{4}:\d{2}:\d{2}/.test(s)) found = s;
@@ -487,7 +613,6 @@ details.how .hint { margin-top: 10px; }
     return m ? { y: +m[1], m: +m[2], d: +m[3] } : null;
   }
 
-  /* ================= 图片压缩（最长边 1280，JPEG 82） ================= */
   function loadImageEl(file) {
     return new Promise(function (resolve, reject) {
       var url = URL.createObjectURL(file);
@@ -527,7 +652,6 @@ details.how .hint { margin-top: 10px; }
     });
   }
 
-  /* 文本 → base64（UTF-8 安全） */
   function b64utf8(text) {
     var bytes = new TextEncoder().encode(text);
     var bin = '';
@@ -537,8 +661,8 @@ details.how .hint { margin-top: 10px; }
     return btoa(bin);
   }
 
-  /* ================= 文件命名：photos/y2026-87.jpg ================= */
-  function nextSrcFor(year) {
+  /* ================= 文件命名 ================= */
+  function nextAlbumSrc(year) {
     var max = 0;
     function scan(list) {
       list.forEach(function (p) {
@@ -546,17 +670,41 @@ details.how .hint { margin-top: 10px; }
         if (m) max = Math.max(max, parseInt(m[1], 10));
       });
     }
-    scan(photos);
-    scan(pending.map(function (p) { return { src: p.src || '' }; }));
+    scan(alb.photos);
+    scan(alb.pending.map(function (p) { return { src: p.src || '' }; }));
     return 'photos/y' + year + '-' + pad2(max + 1) + '.jpg';
   }
 
-  /* ================= 渲染 ================= */
-  function renderPending() {
-    var box = $('pendingList');
+  function nextWallSrc() {
+    var max = 0;
+    function scan(list) {
+      list.forEach(function (p) {
+        var m = /wall-(\d+)\.jpg$/.exec(p.src || '');
+        if (m) max = Math.max(max, parseInt(m[1], 10));
+      });
+    }
+    scan(wal.photos);
+    scan(wal.pending.map(function (p) { return { src: p.src || '' }; }));
+    return 'photos/wall-' + pad2(max + 1) + '.jpg';
+  }
+
+  /* ================= 页签切换 ================= */
+  Array.prototype.forEach.call(document.querySelectorAll('.tab-btn'), function (btn) {
+    on(btn, 'click', function () {
+      Array.prototype.forEach.call(document.querySelectorAll('.tab-btn'), function (b) {
+        b.classList.toggle('active', b === btn);
+      });
+      $('tabAlbum').classList.toggle('active', btn.dataset.tab === 'album');
+      $('tabWall').classList.toggle('active', btn.dataset.tab === 'wall');
+    });
+  });
+
+  /* ================= 渲染：相册 ================= */
+  function renderAlbPending() {
+    var box = $('albPending');
     box.innerHTML = '';
-    $('pendingEmpty').style.display = pending.length ? 'none' : '';
-    pending.forEach(function (item, idx) {
+    $('albPendingEmpty').style.display = alb.pending.length ? 'none' : '';
+    alb.pending.forEach(function (item, idx) {
       var div = document.createElement('div');
       div.className = 'pitem';
       div.innerHTML =
@@ -564,25 +712,37 @@ details.how .hint { margin-top: 10px; }
         '<div class="fields">' +
           '<p class="name">' + escapeHtml(item.name) + ' → ' + escapeHtml(item.src || '（发布时命名）') + '</p>' +
           '<div class="row">' +
-            '<div><label class="f">标题（照片上的小字）</label>' +
-              '<input type="text" data-k="title" data-i="' + idx + '" value="' + escapeHtml(item.title) + '"></div>' +
-            '<div><label class="f">日期标签（哪一年就进哪本册子）</label>' +
-              '<input type="text" data-k="date" data-i="' + idx + '" value="' + escapeHtml(item.date) + '"></div>' +
+            '<div><label class="f">标题</label>' +
+              '<input type="text" data-ak="title" data-ai="' + idx + '" value="' + escapeHtml(item.title) + '"></div>' +
+            '<div><label class="f">日期标签（哪年进哪本册子）</label>' +
+              '<input type="text" data-ak="date" data-ai="' + idx + '" value="' + escapeHtml(item.date) + '"></div>' +
           '</div>' +
           '<div><label class="f">想说的话（留在照片背后）</label>' +
-            '<textarea data-k="caption" data-i="' + idx + '" rows="2">' + escapeHtml(item.caption) + '</textarea></div>' +
+            '<textarea data-ak="caption" data-ai="' + idx + '" rows="2">' + escapeHtml(item.caption) + '</textarea></div>' +
         '</div>' +
-        '<div class="ops"><button class="mini danger" data-rm="' + idx + '">移除</button></div>';
+        '<div class="ops"><button class="mini danger" data-arms="' + idx + '">移除</button></div>';
       box.appendChild(div);
     });
     updateCounts();
   }
 
-  function renderExisting() {
-    var box = $('existingList');
+  function pagerHtml(key, page, total, unit) {
+    var pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    if (total <= PAGE_SIZE) return '';
+    return '<button class="mini" data-pgk="' + key + '" data-pgto="' + (page - 1) + '"' + (page <= 1 ? ' disabled' : '') + '>‹ 上一页</button>' +
+      '<span class="pos">第 <b>' + page + '</b> / ' + pages + ' 页 · 共 ' + total + ' ' + unit + '</span>' +
+      '<button class="mini" data-pgk="' + key + '" data-pgto="' + (page + 1) + '"' + (page >= pages ? ' disabled' : '') + '>下一页 ›</button>';
+  }
+
+  function renderAlbList() {
+    var box = $('albList');
     box.innerHTML = '';
-    $('existingEmpty').style.display = photos.length ? 'none' : '';
-    photos.forEach(function (item, idx) {
+    $('albListEmpty').style.display = alb.photos.length ? 'none' : '';
+    var pages = Math.max(1, Math.ceil(alb.photos.length / PAGE_SIZE));
+    if (alb.page > pages) alb.page = pages;
+    var start = (alb.page - 1) * PAGE_SIZE;
+    alb.photos.slice(start, start + PAGE_SIZE).forEach(function (item, i) {
+      var idx = start + i;
       var div = document.createElement('div');
       div.className = 'pitem';
       div.innerHTML =
@@ -591,23 +751,24 @@ details.how .hint { margin-top: 10px; }
           '<p class="name">' + escapeHtml(item.src) + '</p>' +
           '<div class="row">' +
             '<div><label class="f">标题</label>' +
-              '<input type="text" data-sk="title" data-si="' + idx + '" value="' + escapeHtml(item.title) + '"></div>' +
+              '<input type="text" data-ask="title" data-asi="' + idx + '" value="' + escapeHtml(item.title) + '"></div>' +
             '<div><label class="f">日期标签</label>' +
-              '<input type="text" data-sk="date" data-si="' + idx + '" value="' + escapeHtml(item.date) + '"></div>' +
+              '<input type="text" data-ask="date" data-asi="' + idx + '" value="' + escapeHtml(item.date) + '"></div>' +
           '</div>' +
           '<div><label class="f">想说的话</label>' +
-            '<textarea data-sk="caption" data-si="' + idx + '" rows="2">' + escapeHtml(item.caption) + '</textarea></div>' +
+            '<textarea data-ask="caption" data-asi="' + idx + '" rows="2">' + escapeHtml(item.caption) + '</textarea></div>' +
         '</div>' +
-        '<div class="ops"><button class="mini danger" data-srm="' + idx + '">从相册撤下</button></div>';
+        '<div class="ops"><button class="mini danger" data-asrm="' + idx + '">从相册撤下</button></div>';
       box.appendChild(div);
     });
+    $('albPager').innerHTML = pagerHtml('alb', alb.page, alb.photos.length, '张');
     updateCounts();
   }
 
   function renderQuotes() {
     var box = $('quoteList');
     box.innerHTML = '';
-    quotes.forEach(function (q, idx) {
+    alb.quotes.forEach(function (q, idx) {
       var div = document.createElement('div');
       div.className = 'qitem';
       div.innerHTML =
@@ -620,28 +781,106 @@ details.how .hint { margin-top: 10px; }
     });
   }
 
+  /* ================= 渲染：照片墙 ================= */
+  function renderWalPending() {
+    var box = $('walPending');
+    box.innerHTML = '';
+    $('walPendingEmpty').style.display = wal.pending.length ? 'none' : '';
+    wal.pending.forEach(function (item, idx) {
+      var div = document.createElement('div');
+      div.className = 'pitem';
+      div.innerHTML =
+        '<img alt="" src="' + item.dataUrl + '">' +
+        '<div class="fields">' +
+          '<p class="name">' + escapeHtml(item.name) + ' → ' + escapeHtml(item.src) + '</p>' +
+          '<div class="row">' +
+            '<div><label class="f">标题</label>' +
+              '<input type="text" data-wpk="title" data-wpi="' + idx + '" value="' + escapeHtml(item.title) + '"></div>' +
+            '<div><label class="f">日期标签</label>' +
+              '<input type="text" data-wpk="date" data-wpi="' + idx + '" value="' + escapeHtml(item.date) + '"></div>' +
+            '<div><label class="f">小标签（弹窗里）</label>' +
+              '<input type="text" data-wpk="tag" data-wpi="' + idx + '" value="' + escapeHtml(item.tag) + '"></div>' +
+          '</div>' +
+          '<div><label class="f">拍立得小字（留空 = 默认文字）</label>' +
+            '<input type="text" data-wpk="caption" data-wpi="' + idx + '" value="' + escapeHtml(item.caption) + '" placeholder="留空 = 默认文字"></div>' +
+          '<div><label class="f">点开后的故事（一行一段）</label>' +
+            '<textarea data-wpk="storyText" data-wpi="' + idx + '" rows="2">' + escapeHtml(item.storyText) + '</textarea></div>' +
+        '</div>' +
+        '<div class="ops"><button class="mini danger" data-wprm="' + idx + '">移除</button></div>';
+      box.appendChild(div);
+    });
+    updateCounts();
+  }
+
+  function renderWalList() {
+    var box = $('walList');
+    box.innerHTML = '';
+    $('walListEmpty').style.display = wal.photos.length ? 'none' : '';
+    var pages = Math.max(1, Math.ceil(wal.photos.length / PAGE_SIZE));
+    if (wal.page > pages) wal.page = pages;
+    var start = (wal.page - 1) * PAGE_SIZE;
+    wal.photos.slice(start, start + PAGE_SIZE).forEach(function (item, i) {
+      var idx = start + i;
+      var def = wal.defaults[item.src] || '';
+      var div = document.createElement('div');
+      div.className = 'pitem' + (item.src ? '' : ' empty');
+      div.innerHTML =
+        '<img loading="lazy" alt="" src="' + escapeHtml(item.src || 'photos/favicon.svg') + '">' +
+        '<div class="fields">' +
+          '<div><label class="f">图片路径（可换成 photos/ 里任意一张）</label>' +
+            '<input type="text" list="imgList" data-wk="src" data-wi="' + idx + '" value="' + escapeHtml(item.src) + '" placeholder="photos/photo-1.jpg"></div>' +
+          '<div class="row">' +
+            '<div><label class="f">标题</label>' +
+              '<input type="text" data-wk="title" data-wi="' + idx + '" value="' + escapeHtml(item.title) + '"></div>' +
+            '<div><label class="f">日期标签</label>' +
+              '<input type="text" data-wk="date" data-wi="' + idx + '" value="' + escapeHtml(item.date) + '"></div>' +
+            '<div><label class="f">小标签（弹窗里）</label>' +
+              '<input type="text" data-wk="tag" data-wi="' + idx + '" value="' + escapeHtml(item.tag) + '"></div>' +
+          '</div>' +
+          '<div><label class="f">拍立得小字（留空 = 用默认文字）</label>' +
+            '<input type="text" data-wk="caption" data-wi="' + idx + '" value="' + escapeHtml(item.caption) + '" placeholder="' + escapeHtml(def ? '留空 = ' + def : '留空 = 默认文字') + '">' +
+            (def ? '<p class="defhint">默认文字：' + escapeHtml(def) + '</p>' : '') + '</div>' +
+          '<div><label class="f">点开后的故事（一行一段）</label>' +
+            '<textarea data-wk="storyText" data-wi="' + idx + '" rows="2">' + escapeHtml(item.storyText) + '</textarea></div>' +
+        '</div>' +
+        '<div class="ops"><button class="mini danger" data-wrm="' + idx + '">移除这一格</button></div>';
+      box.appendChild(div);
+    });
+    $('walPager').innerHTML = pagerHtml('wal', wal.page, wal.photos.length, '格');
+    updateCounts();
+  }
+
+  function renderLetters() {
+    var box = $('letterList');
+    box.innerHTML = '';
+    wal.letters.forEach(function (text, idx) {
+      var div = document.createElement('div');
+      div.className = 'qitem';
+      div.innerHTML =
+        '<div class="fields"><textarea data-lk="text" data-li="' + idx + '" rows="1" placeholder="一条寄语">' + escapeHtml(text) + '</textarea></div>' +
+        '<div class="ops"><button class="mini danger" data-lrm="' + idx + '">删掉</button></div>';
+      box.appendChild(div);
+    });
+  }
+
+  /* ================= 计数 / 发布按钮可用性 ================= */
   function updateCounts() {
-    $('pendCount').textContent = String(pending.length);
-    $('totalCount').textContent = String(photos.length + pending.length);
-    $('publishBtn').disabled = !connected || !loaded || busy || (pending.length === 0 && !dirtyExisting() && !dirtyQuotes());
+    $('albPendCount').textContent = String(alb.pending.length);
+    $('walPendCount').textContent = String(wal.pending.length);
+    $('publishAlbumBtn').disabled = !connected || !alb.loaded || busy.album ||
+      (alb.pending.length === 0 && !dirtyAlb());
+    $('publishWallBtn').disabled = !connected || !wal.loaded || busy.wall ||
+      (wal.pending.length === 0 && !dirtyWal());
   }
 
-  var baseline = { photos: '', quotes: '' };
-  function dirtyExisting() { return JSON.stringify(photos) !== baseline.photos; }
-  function dirtyQuotes() { return JSON.stringify(quotes) !== baseline.quotes; }
-
-  /* 把浏览器报错翻译成人话：分清「网络没通」和「GitHub 拒绝」 */
-  function friendlyError(err) {
-    var m = (err && err.message) || String(err);
-    if (/Failed to fetch|NetworkError|Load failed|network/i.test(m)) {
-      return '连不上 api.github.com —— 这是网络问题，不是令牌的问题。这个域名在国内经常访问不了：' +
-        '开 / 换一个 VPN 节点，或用手机热点，再点「连接」。（验证方法：浏览器打开 ' +
-        'https://api.github.com ，能看到一串 JSON 文字才算通）';
-    }
-    return m;
+  function dirtyAlb() {
+    return JSON.stringify(alb.photos) !== alb.basePhotos || JSON.stringify(alb.quotes) !== alb.baseQuotes;
+  }
+  function dirtyWal() {
+    return JSON.stringify(wal.photos) !== wal.basePhotos || JSON.stringify(wal.letters) !== wal.baseLetters;
   }
 
-  /* ================= 事件绑定 ================= */
+  /* ================= 连接 / 载入线上数据 ================= */
   on($('connectBtn'), 'click', function () {
     var t = $('tokenInput').value.trim();
     if (!t) { setStatus('err', '请先粘贴令牌'); return; }
@@ -661,7 +900,7 @@ details.how .hint { margin-top: 10px; }
       } else {
         setStatus('err', '令牌连上了，但没有写权限（Contents 要选 Read and write）');
       }
-      return loadData();
+      return loadAll();
     }).catch(function (err) {
       connected = false;
       setStatus('err', friendlyError(err));
@@ -669,28 +908,97 @@ details.how .hint { margin-top: 10px; }
     });
   });
 
-  function loadData() {
-    return gh('/contents/' + DATA_PATH + '?ref=' + BRANCH, { raw: true }).then(function (text) {
-      quotes = extractJson(text, 'ALBUM_QUOTES');
-      photos = extractJson(text, 'ALBUM_PHOTOS');
-      baseline.photos = JSON.stringify(photos);
-      baseline.quotes = JSON.stringify(quotes);
-      loaded = true;
-      renderExisting();
-      renderQuotes();
-      updateCounts();
-      log('载入线上相册：' + photos.length + ' 张照片 · ' + quotes.length + ' 张情话卡片', 'dim');
+  function loadAll() {
+    setStatus('', '载入数据…');
+    return Promise.all([loadAlbumData(), loadWallData(), loadImageList()]).then(function () {
+      setStatus('ok', '已连接 ' + OWNER + '/' + REPO + '（相册 ' + alb.photos.length + ' 张 · 照片墙 ' + wal.photos.length + ' 格）');
     });
   }
 
-  /* ---- 网络自检：分步定位「连不上」到底断在哪 ---- */
+  function loadAlbumData() {
+    return gh('/contents/' + ALB_PATH + '?ref=' + BRANCH, { raw: true }).then(function (text) {
+      alb.quotes = extractJson(text, 'ALBUM_QUOTES');
+      alb.photos = extractJson(text, 'ALBUM_PHOTOS');
+      alb.basePhotos = JSON.stringify(alb.photos);
+      alb.baseQuotes = JSON.stringify(alb.quotes);
+      alb.loaded = true;
+      alb.page = 1;
+      renderAlbList();
+      renderQuotes();
+      updateCounts();
+      log('载入 3D 时光相册：' + alb.photos.length + ' 张照片 · ' + alb.quotes.length + ' 张情话卡片', 'dim');
+    });
+  }
+
+  function loadWallData() {
+    return gh('/contents/' + WAL_PATH + '?ref=' + BRANCH, { raw: true }).then(function (text) {
+      var ph = extractJson(text, 'WALL_PHOTOS');
+      var lt = extractJson(text, 'WALL_LETTERS');
+      if (ph && ph.length) {
+        setWall(ph, lt || []);
+        log('载入照片墙（自定义）：' + ph.length + ' 格 · ' + (lt || []).length + ' 条寄语', 'dim');
+      } else {
+        return loadWallDefaults('照片墙还是默认内容，载入默认值');
+      }
+    }).catch(function () {
+      return loadWallDefaults('还没有自定义照片墙，载入默认值');
+    });
+  }
+
+  function loadWallDefaults(note) {
+    return gh('/contents/' + DATA_PATH + '?ref=' + BRANCH, { raw: true }).then(function (text) {
+      var site = {};
+      try { site = new Function(text + '; return window.SITE_DATA || {};')(); } catch (e) { site = {}; }
+      var ph = (site.photos || []).map(function (p) {
+        return {
+          src: p.src || '', title: p.title || '', date: p.date || '',
+          tag: p.tag || '', caption: p.caption || '', storyText: (p.story || []).join('\n')
+        };
+      });
+      setWall(ph, site.letters || []);
+      log('载入照片墙：' + ph.length + ' 格 · ' + (site.letters || []).length + ' 条寄语（' + note + '）', 'dim');
+    });
+  }
+
+  function setWall(ph, lt) {
+    wal.photos = ph.map(function (p) {
+      return {
+        src: p.src || '', title: p.title || '', date: p.date || '',
+        tag: p.tag || '', caption: p.caption || '',
+        storyText: Array.isArray(p.storyText) ? p.storyText.join('\n') : (p.storyText || (p.story || []).join('\n'))
+      };
+    });
+    wal.letters = lt.slice();
+    wal.defaults = {};
+    wal.photos.forEach(function (p) { wal.defaults[p.src] = p.caption || ''; });
+    wal.basePhotos = JSON.stringify(wal.photos);
+    wal.baseLetters = JSON.stringify(wal.letters);
+    wal.loaded = true;
+    wal.page = 1;
+    renderWalList();
+    renderLetters();
+    updateCounts();
+  }
+
+  function loadImageList() {
+    return gh('/contents/' + BASE + '/photos?ref=' + BRANCH).then(function (list) {
+      repoImages = (list || []).map(function (f) { return 'photos/' + f.name; }).filter(function (s) {
+        return /\.(jpe?g|png|webp|gif|svg)$/i.test(s);
+      }).sort();
+      var dl = $('imgList');
+      dl.innerHTML = repoImages.map(function (s) {
+        return '<option value="' + escapeHtml(s) + '"></option>';
+      }).join('');
+    }).catch(function () { repoImages = []; });
+  }
+
+  /* ---- 网络自检 ---- */
   on($('netCheckBtn'), 'click', function () {
     var out = $('netCheckOut');
     var lines = [];
     function line(s) { lines.push(s); out.textContent = lines.join('\n'); }
     line('网络自检中…');
     var t = $('tokenInput').value.trim();
-
     fetch('https://api.github.com/', { headers: { 'Accept': 'application/vnd.github+json' } })
       .then(function (r) {
         line('① 纯网络请求 api.github.com —— ' + (r.ok ? '✅ 通了' : 'HTTP ' + r.status));
@@ -728,46 +1036,62 @@ details.how .hint { margin-top: 10px; }
       });
   });
 
-  on($('reloadBtn'), 'click', function () {
-    if (!connected) { setStatus('err', '还没连接 GitHub'); return; }
-    setStatus('', '重新载入…');
-    loadData().then(function () {
-      setStatus('ok', '已连接 ' + OWNER + '/' + REPO + '（数据已刷新）');
-    }).catch(function (err) { setStatus('err', friendlyError(err)); });
-  });
-
-  /* ---- 拖拽 / 选择文件 ---- */
-  var drop = $('dropZone');
-  var fileInput = $('fileInput');
-  on(drop, 'click', function () { fileInput.click(); });
-  on(fileInput, 'change', function () { addFiles(fileInput.files); fileInput.value = ''; });
-  ['dragenter', 'dragover'].forEach(function (ev) {
-    on(drop, ev, function (e) { e.preventDefault(); drop.classList.add('over'); });
-  });
-  ['dragleave', 'drop'].forEach(function (ev) {
-    on(drop, ev, function (e) { e.preventDefault(); drop.classList.remove('over'); });
-  });
-  on(drop, 'drop', function (e) {
-    if (e.dataTransfer && e.dataTransfer.files) addFiles(e.dataTransfer.files);
-  });
-
-  function addFiles(fileList) {
-    var files = Array.prototype.slice.call(fileList).filter(function (f) {
-      return /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name);
+  /* ---- 拖拽 / 选择文件（相册 / 照片墙 各一套） ---- */
+  function bindDrop(dropId, inputId, addFn) {
+    var drop = $(dropId);
+    var input = $(inputId);
+    on(drop, 'click', function () { input.click(); });
+    on(input, 'change', function () { addFn(input.files); input.value = ''; });
+    ['dragenter', 'dragover'].forEach(function (ev) {
+      on(drop, ev, function (e) { e.preventDefault(); drop.classList.add('over'); });
     });
-    if (!files.length) { log('没有找到可用的图片文件', 'err'); return; }
-    var chain = Promise.resolve();
-    files.forEach(function (f) {
-      chain = chain.then(function () { return processFile(f); });
+    ['dragleave', 'drop'].forEach(function (ev) {
+      on(drop, ev, function (e) { e.preventDefault(); drop.classList.remove('over'); });
     });
-    chain.then(function () {
-      log('已加入 ' + files.length + ' 张待上传照片', 'dim');
-    }).catch(function (err) {
-      log('图片处理出错：' + err.message, 'err');
+    on(drop, 'drop', function (e) {
+      if (e.dataTransfer && e.dataTransfer.files) addFn(e.dataTransfer.files);
     });
   }
 
-  function processFile(file) {
+  function filterImages(fileList) {
+    return Array.prototype.slice.call(fileList).filter(function (f) {
+      return /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name);
+    });
+  }
+
+  bindDrop('dropAlbum', 'fileAlbum', function (fileList) {
+    var files = filterImages(fileList);
+    if (!files.length) { log('没有找到可用的图片文件', 'err'); return; }
+    var chain = Promise.resolve();
+    files.forEach(function (f) {
+      chain = chain.then(function () { return processImage(f).then(function (item) {
+        item.src = nextAlbumSrc(yearOfRecord({ date: item.date }));
+        alb.pending.push(item);
+        renderAlbPending();
+      }); });
+    });
+    chain.then(function () { log('相册：已加入 ' + files.length + ' 张待上传照片', 'dim'); })
+      .catch(function (err) { log('图片处理出错：' + err.message, 'err'); });
+  });
+
+  bindDrop('dropWall', 'fileWall', function (fileList) {
+    var files = filterImages(fileList);
+    if (!files.length) { log('没有找到可用的图片文件', 'err'); return; }
+    var chain = Promise.resolve();
+    files.forEach(function (f) {
+      chain = chain.then(function () { return processImage(f).then(function (item) {
+        item.src = nextWallSrc();
+        item.tag = '';
+        item.storyText = '';
+        wal.pending.push(item);
+        renderWalPending();
+      }); });
+    });
+    chain.then(function () { log('照片墙：已加入 ' + files.length + ' 张待上传照片', 'dim'); })
+      .catch(function (err) { log('图片处理出错：' + err.message, 'err'); });
+  });
+
+  function processImage(file) {
     return Promise.all([
       readExifDate(file),
       compressImage(file).then(function (blob) {
@@ -786,136 +1110,138 @@ details.how .hint { margin-top: 10px; }
         }
       }
       var meta = fromDateParts(parts.y, parts.m, parts.d);
-      pending.push({
+      return {
         name: file.name,
-        src: nextSrcFor(parts.y),
         base64: img.dataUrl.split(',')[1],
         dataUrl: img.dataUrl,
         title: exif ? meta.title : '这一天',
         date: meta.date,
         caption: ''
-      });
-      renderPending();
+      };
     });
   }
 
   /* ---- 表格编辑（事件委托） ---- */
   on(document, 'input', function (e) {
     var t = e.target;
-    if (t.dataset.i != null && t.dataset.k) {
-      pending[+t.dataset.i][t.dataset.k] = t.value;
+    if (t.dataset.ai != null && t.dataset.ak) {
+      alb.pending[+t.dataset.ai][t.dataset.ak] = t.value;
       updateCounts();
-    } else if (t.dataset.si != null && t.dataset.sk) {
-      photos[+t.dataset.si][t.dataset.sk] = t.value;
+    } else if (t.dataset.asi != null && t.dataset.ask) {
+      alb.photos[+t.dataset.asi][t.dataset.ask] = t.value;
       updateCounts();
     } else if (t.dataset.qi != null && t.dataset.qk) {
-      quotes[+t.dataset.qi][t.dataset.qk] = t.value;
+      alb.quotes[+t.dataset.qi][t.dataset.qk] = t.value;
+      updateCounts();
+    } else if (t.dataset.wpi != null && t.dataset.wpk) {
+      wal.pending[+t.dataset.wpi][t.dataset.wpk] = t.value;
+      updateCounts();
+    } else if (t.dataset.wi != null && t.dataset.wk) {
+      wal.photos[+t.dataset.wi][t.dataset.wk] = t.value;
+      updateCounts();
+    } else if (t.dataset.li != null && t.dataset.lk) {
+      wal.letters[+t.dataset.li] = t.value;
       updateCounts();
     }
   });
 
   on(document, 'click', function (e) {
     var t = e.target;
-    if (t.dataset.rm != null) {
-      pending.splice(+t.dataset.rm, 1);
-      renderPending();
-    } else if (t.dataset.srm != null) {
-      var item = photos[+t.dataset.srm];
-      if (window.confirm('把「' + (item.title || item.src) + '」从相册里撤下来？照片文件会保留在仓库里。')) {
-        photos.splice(+t.dataset.srm, 1);
-        renderExisting();
+    if (t.dataset.arms != null) {
+      alb.pending.splice(+t.dataset.arms, 1);
+      renderAlbPending();
+    } else if (t.dataset.asrm != null) {
+      var a = alb.photos[+t.dataset.asrm];
+      if (window.confirm('把「' + (a.title || a.src) + '」从时光相册撤下来？文件会保留在仓库。')) {
+        alb.photos.splice(+t.dataset.asrm, 1);
+        renderAlbList();
       }
     } else if (t.dataset.qrm != null) {
       if (window.confirm('删掉这张情话卡片？')) {
-        quotes.splice(+t.dataset.qrm, 1);
+        alb.quotes.splice(+t.dataset.qrm, 1);
         renderQuotes();
         updateCounts();
       }
+    } else if (t.dataset.wprm != null) {
+      wal.pending.splice(+t.dataset.wprm, 1);
+      renderWalPending();
+    } else if (t.dataset.wrm != null) {
+      var w = wal.photos[+t.dataset.wrm];
+      if (window.confirm('把「' + (w.title || w.src || '空白格') + '」从照片墙撤下来？图片文件会保留在仓库。')) {
+        wal.photos.splice(+t.dataset.wrm, 1);
+        renderWalList();
+      }
+    } else if (t.dataset.lrm != null) {
+      if (window.confirm('删掉这条寄语？')) {
+        wal.letters.splice(+t.dataset.lrm, 1);
+        renderLetters();
+        updateCounts();
+      }
+    } else if (t.dataset.pgk != null) {
+      var to = +t.dataset.pgto;
+      if (t.disabled || to < 1) return;
+      if (t.dataset.pgk === 'alb') { alb.page = to; renderAlbList(); }
+      else { wal.page = to; renderWalList(); }
     }
   });
 
   on($('addQuoteBtn'), 'click', function () {
-    quotes.push({ text: '', sign: '' });
+    alb.quotes.push({ text: '', sign: '' });
     renderQuotes();
     updateCounts();
     var boxes = $('quoteList').querySelectorAll('textarea');
     if (boxes.length) boxes[boxes.length - 1].focus();
   });
 
-  /* ================= 发布：一次提交，GitHub Pages 自动重建 ================= */
-  on($('publishBtn'), 'click', function () {
-    if (busy) return;
-    var msg = pending.length
-      ? '将发布 ' + pending.length + ' 张新照片' + (dirtyExisting() || dirtyQuotes() ? '，以及文字更新' : '')
-      : '将发布文字更新（照片列表 / 情话卡片）';
-    if (!window.confirm(msg + '。\n发布后 GitHub Pages 需要 1–2 分钟构建，然后就能看到。继续？')) return;
-    publish();
+  on($('addWallBtn'), 'click', function () {
+    wal.photos.push({ src: '', title: '', date: '', tag: '', caption: '', storyText: '' });
+    wal.page = Math.max(1, Math.ceil(wal.photos.length / PAGE_SIZE));
+    renderWalList();
+    updateCounts();
   });
 
-  function publish() {
-    busy = true;
+  on($('addLetterBtn'), 'click', function () {
+    wal.letters.push('');
+    renderLetters();
     updateCounts();
-    $('publishBtn').textContent = '发布中…';
-    log('开始发布…', 'dim');
+    var boxes = $('letterList').querySelectorAll('textarea');
+    if (boxes.length) boxes[boxes.length - 1].focus();
+  });
 
-    // 1. 给新照片命名（加入列表时已命名；兜底补上）+ 拼出最终列表
-    var newEntries = pending.map(function (item) {
-      var year = yearOfRecord({ date: item.date });
-      item.src = item.src || nextSrcFor(year);
-      return { src: item.src, title: item.title, date: item.date, caption: item.caption };
-    });
-    var finalList = photos.concat(newEntries);
-    var text = serializeDataText(finalList);
-
-    var count = pending.length;
+  /* ================= 发布（Git Data API，一次提交） ================= */
+  function commitFiles(entries, message, doneMsg) {
     var baseSha = '';
-
-    gh('/git/ref/heads/' + BRANCH)
+    return gh('/git/ref/heads/' + BRANCH)
       .then(function (ref) {
         baseSha = ref.object.sha;
         return gh('/git/commits/' + baseSha);
       })
       .then(function (commit) {
-        var entries = [];
         var chain = Promise.resolve();
-        pending.forEach(function (item) {
+        var shas = [];
+        entries.forEach(function (en) {
           chain = chain.then(function () {
-            log('上传照片 ' + item.src + ' …', 'dim');
+            log('上传 ' + en.path + ' …', 'dim');
             return gh('/git/blobs', {
               method: 'POST',
-              body: { content: item.base64, encoding: 'base64' }
+              body: { content: en.base64, encoding: 'base64' }
             }).then(function (blob) {
-              entries.push({
-                path: BASE + '/' + item.src,
-                mode: '100644',
-                type: 'blob',
-                sha: blob.sha
-              });
+              shas.push({ path: en.path, mode: '100644', type: 'blob', sha: blob.sha });
             });
-          });
-        });
-        chain = chain.then(function () {
-          log('更新相册数据 js/photos.js …', 'dim');
-          return gh('/git/blobs', {
-            method: 'POST',
-            body: { content: b64utf8(text), encoding: 'base64' }
-          }).then(function (blob) {
-            entries.push({ path: DATA_PATH, mode: '100644', type: 'blob', sha: blob.sha });
           });
         });
         return chain.then(function () {
           return gh('/git/trees', {
             method: 'POST',
-            body: { base_tree: commit.tree.sha, tree: entries }
+            body: { base_tree: commit.tree.sha, tree: shas }
           });
         });
       })
       .then(function (tree) {
         log('创建提交…', 'dim');
-        var msg = '相册后台：' + (count ? '新增 ' + count + ' 张照片' : '更新照片文字与情话卡片');
         return gh('/git/commits', {
           method: 'POST',
-          body: { message: msg, tree: tree.sha, parents: [baseSha] }
+          body: { message: message, tree: tree.sha, parents: [baseSha] }
         });
       })
       .then(function (commit) {
@@ -926,54 +1252,135 @@ details.how .hint { margin-top: 10px; }
         });
       })
       .then(function () {
-        busy = false;
-        photos = finalList;
-        pending = [];
-        baseline.photos = JSON.stringify(photos);
-        baseline.quotes = JSON.stringify(quotes);
-        $('publishBtn').textContent = '发布到网站';
-        renderPending();
-        renderExisting();
-        updateCounts();
-        log('✔ 发布成功，提交已写入 GitHub', 'ok');
-        showDone(count);
-      })
-      .catch(function (err) {
-        busy = false;
-        $('publishBtn').textContent = '发布到网站';
-        updateCounts();
-        log('✘ 发布失败：' + friendlyError(err), 'err');
-        log('（照片还在上面的待上传列表里，没有丢。解决后点「发布到网站」重试）', 'dim');
+        log('✔ ' + doneMsg, 'ok');
       });
   }
 
-  /* 序列化时把新列表写进去（不动全局状态，失败可重试） */
-  function serializeDataText(list) {
-    return '/* ============================================================\n' +
-      '   小落叶 · 相册数据（js/photos.js）\n' +
-      '   ------------------------------------------------------------\n' +
-      '   这个文件由「相册后台」admin.html 自动重新生成，不用手改。\n' +
-      '   · ALBUM_PHOTOS：3D 相册里的照片（真实照片）\n' +
-      '   · ALBUM_QUOTES：漂浮在 3D 空间里的情话卡片\n' +
-      '   想手动改也可以：改完保存，重新部署即可。\n' +
-      '   ============================================================ */\n\n' +
-      'window.ALBUM_QUOTES = ' + JSON.stringify(quotes, null, 2) + ';\n\n' +
-      'window.ALBUM_PHOTOS = ' + JSON.stringify(list, null, 2) + ';\n';
-  }
-
-  function showDone(count) {
+  function showDone(text) {
     var old = document.querySelector('.done-banner');
     if (old) old.remove();
     var div = document.createElement('div');
     div.className = 'done-banner show';
-    div.innerHTML = '🍂 已发布' + (count ? '，新增 ' + count + ' 张照片' : '文字更新已保存') +
-      '。GitHub Pages 正在构建，大约 1–2 分钟后生效 —— 届时打开 ' +
-      '<a href="' + SITE + 'album.html" target="_blank" rel="noopener">时光相册</a> 看看（记得刷新）。';
-    document.querySelector('.publish-bar .publish-inner').insertBefore(div, $('logBox'));
+    div.innerHTML = '🍂 ' + text + ' GitHub Pages 正在构建，约 1–2 分钟后生效 —— ' +
+      '<a href="' + SITE + 'album.html" target="_blank" rel="noopener">时光相册</a> · ' +
+      '<a href="' + SITE + 'index.html" target="_blank" rel="noopener">照片墙</a>（记得刷新）。';
+    document.querySelector('.publish-inner').insertBefore(div, $('logBox'));
     div.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
-  /* ================= 启动：自动填回令牌 ================= */
+  /* ---- 发布相册 ---- */
+  on($('publishAlbumBtn'), 'click', function () {
+    if (busy.album) return;
+    var msg = alb.pending.length
+      ? '将发布 ' + alb.pending.length + ' 张新照片到 3D 时光相册' + (dirtyAlb() ? '，以及文字更新' : '')
+      : '将发布 3D 时光相册的文字更新';
+    if (!window.confirm(msg + '。\n发布后 GitHub Pages 需要 1–2 分钟构建。继续？')) return;
+
+    busy.album = true;
+    updateCounts();
+    $('publishAlbumBtn').textContent = '发布中…';
+    log('—— 开始发布 3D 时光相册 ——', 'dim');
+
+    var newEntries = alb.pending.map(function (item) {
+      item.src = item.src || nextAlbumSrc(yearOfRecord({ date: item.date }));
+      return { src: item.src, title: item.title, date: item.date, caption: item.caption };
+    });
+    var finalList = alb.photos.concat(newEntries);
+    var text = serializeAlbum(finalList);
+
+    var files = alb.pending.map(function (item) {
+      return { path: BASE + '/' + item.src, base64: item.base64 };
+    });
+    files.push({ path: ALB_PATH, base64: b64utf8(text) });
+
+    commitFiles(files,
+      '相册后台：' + (alb.pending.length ? '新增 ' + alb.pending.length + ' 张相册照片' : '更新相册文字与情话'),
+      '3D 时光相册发布成功')
+      .then(function () {
+        busy.album = false;
+        alb.photos = finalList;
+        alb.pending = [];
+        alb.basePhotos = JSON.stringify(alb.photos);
+        alb.baseQuotes = JSON.stringify(alb.quotes);
+        $('publishAlbumBtn').textContent = '发布相册';
+        renderAlbPending();
+        renderAlbList();
+        updateCounts();
+        showDone('3D 时光相册已发布' + (newEntries.length ? '，新增 ' + newEntries.length + ' 张照片。' : '，文字更新已保存。'));
+      })
+      .catch(function (err) {
+        busy.album = false;
+        $('publishAlbumBtn').textContent = '发布相册';
+        updateCounts();
+        log('✘ 发布失败：' + friendlyError(err), 'err');
+        log('（照片还在待上传列表里，没有丢。解决后点「发布相册」重试）', 'dim');
+      });
+  });
+
+  /* ---- 发布照片墙 ---- */
+  on($('publishWallBtn'), 'click', function () {
+    if (busy.wall) return;
+    var msg = wal.pending.length
+      ? '将发布 ' + wal.pending.length + ' 张新照片到照片墙' + (dirtyWal() ? '，以及小字 / 故事 / 寄语更新' : '')
+      : '将发布照片墙的小字 / 故事 / 寄语更新';
+    if (!window.confirm(msg + '。\n发布后 GitHub Pages 需要 1–2 分钟构建。继续？')) return;
+
+    busy.wall = true;
+    updateCounts();
+    $('publishWallBtn').textContent = '发布中…';
+    log('—— 开始发布照片墙 ——', 'dim');
+
+    var newEntries = wal.pending.map(function (item) {
+      item.src = item.src || nextWallSrc();
+      return {
+        src: item.src, title: item.title, date: item.date,
+        tag: item.tag, caption: item.caption, storyText: item.storyText
+      };
+    });
+    var finalList = wal.photos.concat(newEntries);
+    // 拍立得小字留空 = 用默认文字
+    var resolved = finalList.map(function (p) {
+      return {
+        src: p.src, title: p.title, date: p.date, tag: p.tag,
+        caption: p.caption || wal.defaults[p.src] || '',
+        story: String(p.storyText || '').split('\n').map(function (s) { return s.trim(); }).filter(Boolean)
+      };
+    });
+    var text = serializeWall(resolved, wal.letters);
+
+    var files = wal.pending.map(function (item) {
+      return { path: BASE + '/' + item.src, base64: item.base64 };
+    });
+    files.push({ path: WAL_PATH, base64: b64utf8(text) });
+
+    commitFiles(files,
+      '相册后台：' + (wal.pending.length ? '新增 ' + wal.pending.length + ' 张照片墙照片' : '更新照片墙小字 / 故事 / 寄语'),
+      '照片墙发布成功')
+      .then(function () {
+        busy.wall = false;
+        wal.photos = finalList;
+        wal.pending = [];
+        finalList.forEach(function (p) {
+          if (!wal.defaults[p.src]) wal.defaults[p.src] = p.caption || '';
+        });
+        wal.basePhotos = JSON.stringify(wal.photos);
+        wal.baseLetters = JSON.stringify(wal.letters);
+        $('publishWallBtn').textContent = '发布照片墙';
+        renderWalPending();
+        renderWalList();
+        updateCounts();
+        showDone('照片墙已发布' + (newEntries.length ? '，新增 ' + newEntries.length + ' 张照片。' : '，文字更新已保存。'));
+      })
+      .catch(function (err) {
+        busy.wall = false;
+        $('publishWallBtn').textContent = '发布照片墙';
+        updateCounts();
+        log('✘ 发布失败：' + friendlyError(err), 'err');
+        log('（照片还在待上传列表里，没有丢。解决后点「发布照片墙」重试）', 'dim');
+      });
+  });
+
+  /* ================= 启动 ================= */
   (function boot() {
     var saved = '';
     try {
@@ -986,7 +1393,7 @@ details.how .hint { margin-top: 10px; }
     }
     updateCounts();
     window.addEventListener('beforeunload', function (e) {
-      if (pending.length) { e.preventDefault(); e.returnValue = ''; }
+      if (alb.pending.length || wal.pending.length) { e.preventDefault(); e.returnValue = ''; }
     });
   })();
 })();

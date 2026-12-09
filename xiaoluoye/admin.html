@@ -706,7 +706,10 @@ details.how .hint { margin-top: 10px; }
           }
         }).then(function (r) {
           if (r.ok) line('② 带令牌的跨域请求 —— ✅ 通了' + (t ? '，令牌有效' : '（未填令牌也能通）'));
-          else if (r.status === 401) line('② 带令牌的跨域请求 —— 网络通了，但令牌无效（401）：重新生成一把粘贴');
+          else if (r.status === 401 && !t) line('② 带令牌的跨域请求 —— 网络通了；令牌输入框还是空的：' +
+            '把 github_pat_… 完整粘贴进去，再点「连接」');
+          else if (r.status === 401) line('② 带令牌的跨域请求 —— 网络通了，但令牌无效（401）：' +
+            '多半是没复制完整或已过期，重新生成一把（用复制按钮）粘贴');
           else if (r.status === 404) line('② 带令牌的跨域请求 —— 网络通了，但令牌没有这个仓库的权限（404）：检查 Repository access 是否选了 simonhanyang.github.io');
           else line('② 带令牌的跨域请求 —— HTTP ' + r.status);
           return r.text();

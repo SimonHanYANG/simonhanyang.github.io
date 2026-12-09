@@ -38,6 +38,43 @@
     return new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
   }
 
+  /* ---------------- 农历生日倒计时（每年农历 M-D 自动换算公历） ---------------- */
+  var LUNAR_MONTH_CHARS = { 1: '正', 2: '二', 3: '三', 4: '四', 5: '五', 6: '六', 7: '七', 8: '八', 9: '九', 10: '十', 11: '冬', 12: '腊' };
+
+  /** 农历 lunarYear 年 M 月 D 日 → 本地公历 Date（lunarToSolar 返回 UTC 零点，转成当地日期） */
+  function lunarLocalDate(lunarYear, month, day) {
+    var u = Lunar.lunarToSolar(lunarYear, month, day, false);
+    if (!u || isNaN(u.getTime())) return null;
+    return new Date(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate());
+  }
+
+  /** 农历 M 月 D 日 下一次出现的公历日期（今天也算；找不到返回 null） */
+  function nextLunarOccurrence(month, day) {
+    var now = new Date();
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var tl = Lunar.solarToLunar(today);
+    var best = null;
+    for (var ly = tl.year - 1; ly <= tl.year + 2; ly++) {
+      var d = lunarLocalDate(ly, month, day);
+      if (d && d >= today && (!best || d < best)) best = d;
+    }
+    return best;
+  }
+
+  /** 某个公历年里，农历 M 月 D 日 对应的公历日期（日历打点用） */
+  function lunarOccurrenceInYear(month, day, year) {
+    for (var ly = year - 2; ly <= year + 2; ly++) {
+      var d = lunarLocalDate(ly, month, day);
+      if (d && d.getFullYear() === year) return d;
+    }
+    return null;
+  }
+
+  /** 农历 M 月 D 日的中文写法，如「腊月十七」 */
+  function lunarMDLabel(month, day) {
+    return (LUNAR_MONTH_CHARS[month] || month) + '月' + (Lunar.dayName(day) || day);
+  }
+
   /** 在一起的精确时刻（含时刻） */
   function togetherStart() {
     var d = parseISO(DATA.couple.togetherDate);
@@ -376,12 +413,27 @@
     });
 
     // 2) 生日倒计时
+    //    · 写了 countdownLunar 的按「农历 M-D」每年换算（如 思思：腊月十七）
+    //    · 没写的按「solar 阳历 M-D」（如 涵涵：9-17）
     DATA.birthdays.forEach(function (b) {
-      var md = parseMD(b.solar);
-      var d = nextOccurrence(md.month, md.day);
+      var d, dateLine;
+      if (b.countdownLunar) {
+        var lmd = parseMD(b.countdownLunar);
+        d = nextLunarOccurrence(lmd.month, lmd.day);
+        dateLine = '农历' + lunarMDLabel(lmd.month, lmd.day) +
+          (d ? ' · ' + d.getFullYear() + ' 年 ' + (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日' : '');
+        if (!d) { // 兜底：换算不了就退回阳历
+          var fm = parseMD(b.solar);
+          d = nextOccurrence(fm.month, fm.day);
+        }
+      } else {
+        var md = parseMD(b.solar);
+        d = nextOccurrence(md.month, md.day);
+        dateLine = b.lunarLabel + ' · ' + b.solarLabel;
+      }
       items.push({
         title: (b.displayName || b.name) + '的生日',
-        date: b.lunarLabel + ' · ' + b.solarLabel,
+        date: dateLine,
         main: daysUntil(d),
         unit: '天',
         sub: b.wish || '生日那天，要许一个关于我们的愿望'
@@ -402,8 +454,8 @@
   /* ---------------- 日历 ---------------- */
   var calYear, calMonth;
 
-  /** 特殊日子：返回 [{month, day, type, title, desc}] */
-  function specialDays() {
+  /** 特殊日子：返回 [{month, day, type, title, desc}]（year 决定农历生日落在哪天） */
+  function specialDays(year) {
     var list = [];
     var together = parseISO(DATA.couple.togetherDate);
     list.push({
@@ -412,6 +464,18 @@
       desc: '我们在一起的日子，永远的起点'
     });
     DATA.birthdays.forEach(function (b) {
+      if (b.countdownLunar) {
+        var lmd = parseMD(b.countdownLunar);
+        var d = lunarOccurrenceInYear(lmd.month, lmd.day, year || new Date().getFullYear());
+        if (d) {
+          list.push({
+            month: d.getMonth() + 1, day: d.getDate(),
+            type: 'birthday', title: (b.displayName || b.name) + '的生日',
+            desc: '农历' + lunarMDLabel(lmd.month, lmd.day) + ' · ' + b.solarLabel
+          });
+        }
+        return;
+      }
       var md = parseMD(b.solar);
       list.push({
         month: md.month, day: md.day,
@@ -425,7 +489,7 @@
   function renderCalendar() {
     var grid = $('#calGrid');
     if (!grid) return;
-    var specials = specialDays();
+    var specials = specialDays(calYear);
     var today = new Date();
     var first = new Date(calYear, calMonth - 1, 1);
     var startDow = first.getDay();

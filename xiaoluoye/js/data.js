@@ -21,13 +21,17 @@ window.SITE_DATA = {
     motto: '落叶归根，而我归你。'
   },
 
-  /* 生日：solar 为倒计时依据的固定公历日期；lunarLabel 为展示用的农历生日 */
+  /* 生日倒计时规则：
+     · 写了 countdownLunar 的，按「农历 M-D」每年换算倒计时（如 思思：腊月十七）
+     · 没写的，按「solar 阳历 M-D」倒计时（如 涵涵：9-17）
+     lunarLabel / solarLabel 仅为展示文字 */
   birthdays: [
     {
       name: '刘思雯',
       displayName: '思思小孩',
       who: '她',
-      solar: '01-23',          // 阳历生日（倒计时依据）
+      solar: '01-23',          // 出生那天的阳历（1999年农历腊月十七）
+      countdownLunar: '12-17', // ★ 倒计时依据：每年农历腊月十七（自动换算成当年公历）
       lunarLabel: '农历腊月十七', // 农历生日（展示）
       solarLabel: '阳历 1月23日',
       year: 2000,
@@ -38,7 +42,7 @@ window.SITE_DATA = {
       name: '杨涵',
       displayName: '涵涵大人',
       who: '我',
-      solar: '09-17',
+      solar: '09-17',          // ★ 倒计时依据：每年阳历 9 月 17 日
       lunarLabel: '农历八月初一',
       solarLabel: '阳历 9月17日',
       year: 2001,

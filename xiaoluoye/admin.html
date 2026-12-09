@@ -625,6 +625,17 @@ details.how .hint { margin-top: 10px; }
   function dirtyExisting() { return JSON.stringify(photos) !== baseline.photos; }
   function dirtyQuotes() { return JSON.stringify(quotes) !== baseline.quotes; }
 
+  /* 把浏览器报错翻译成人话：分清「网络没通」和「GitHub 拒绝」 */
+  function friendlyError(err) {
+    var m = (err && err.message) || String(err);
+    if (/Failed to fetch|NetworkError|Load failed|network/i.test(m)) {
+      return '连不上 api.github.com —— 这是网络问题，不是令牌的问题。这个域名在国内经常访问不了：' +
+        '开 / 换一个 VPN 节点，或用手机热点，再点「连接」。（验证方法：浏览器打开 ' +
+        'https://api.github.com ，能看到一串 JSON 文字才算通）';
+    }
+    return m;
+  }
+
   /* ================= 事件绑定 ================= */
   on($('connectBtn'), 'click', function () {
     var t = $('tokenInput').value.trim();
@@ -648,7 +659,7 @@ details.how .hint { margin-top: 10px; }
       return loadData();
     }).catch(function (err) {
       connected = false;
-      setStatus('err', err.message);
+      setStatus('err', friendlyError(err));
       updateCounts();
     });
   });
@@ -672,7 +683,7 @@ details.how .hint { margin-top: 10px; }
     setStatus('', '重新载入…');
     loadData().then(function () {
       setStatus('ok', '已连接 ' + OWNER + '/' + REPO + '（数据已刷新）');
-    }).catch(function (err) { setStatus('err', err.message); });
+    }).catch(function (err) { setStatus('err', friendlyError(err)); });
   });
 
   /* ---- 拖拽 / 选择文件 ---- */
@@ -881,7 +892,7 @@ details.how .hint { margin-top: 10px; }
         busy = false;
         $('publishBtn').textContent = '发布到网站';
         updateCounts();
-        log('✘ 发布失败：' + err.message, 'err');
+        log('✘ 发布失败：' + friendlyError(err), 'err');
         log('（照片还在上面的待上传列表里，没有丢。解决后点「发布到网站」重试）', 'dim');
       });
   }

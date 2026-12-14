@@ -528,12 +528,6 @@ window.ALBUM_PHOTOS = [
     "caption": ""
   },
   {
-    "src": "photos/y2026-83.jpg",
-    "title": "这一天",
-    "date": "2026 · 冬",
-    "caption": ""
-  },
-  {
     "src": "photos/y2026-84.jpg",
     "title": "这一天",
     "date": "2026 · 冬",
